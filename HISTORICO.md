@@ -101,9 +101,22 @@ Para calibrar a dificuldade foram feitas simulações automáticas (um robô jog
 ## 9. Distribuição
 
 - O jogo é só uma pasta: não precisa de servidor.
-- Foi gerado o pacote `Jackie Armstrong VS Os Safados.zip` (cerca de 3 MB) para mandar aos amigos.
-- Eles baixam, **extraem tudo** (não abrir de dentro do zip) e abrem o `index.html`.
+- **Link para jogar (GitHub Pages):** https://leozinhocupido07-cloud.github.io/jackie-armstrong-vs-os-safados/
+- **Código no GitHub:** https://github.com/leozinhocupido07-cloud/jackie-armstrong-vs-os-safados
+- Também dá para gerar o pacote `Jackie Armstrong VS Os Safados.zip` (cerca de 3 MB). Ele não vai mais para o GitHub: é gerado só quando for distribuir.
+- Pelo zip, eles baixam, **extraem tudo** (não abrir de dentro do zip) e abrem o `index.html`.
 - Funciona só no computador (usa mouse e teclado). Cada pessoa tem seu próprio progresso, salvo no navegador.
+
+## 10. Plano 2.0, Etapa 0: Git, GitHub e publicação (18/12/2026)
+
+O plano de desenvolvimento 2.0 está no `PLANO.md` e será seguido uma etapa por vez. A primeira etapa foi:
+
+- A pasta virou um repositório **git**, com histórico de versões para desfazer qualquer mudança que quebre algo.
+- Criado o `.gitignore` (deixa de fora o zip, a pasta `.claude/` e o PDF duplicado do plano).
+- Os commits usam o e-mail privado `noreply` do GitHub, para o e-mail pessoal não aparecer no repositório público.
+- Instalado o GitHub CLI (`gh`) e criado o repositório **público** `jackie-armstrong-vs-os-safados`.
+- Ativado o **GitHub Pages**: o jogo abre direto pelo link da seção 9, sem baixar nada. Conferido no navegador: o menu e a fase 1 carregam e não há erros no console.
+- O `index.html` local continua funcionando do mesmo jeito.
 
 ---
 
