@@ -62,50 +62,40 @@ function ferir(e, dano, cat = 'normal', ponto = null, rotulo = '') {
   }
 }
 
-function atirar() {
-  const s = J.s;
-  if (J.furia <= 0) J.municao--;
-  J.espera = J.furia > 0 ? s.intervalo * 0.6 : s.intervalo;
-  J.flash = 0.05;
-  som(150 + Math.random() * 40, 0.07, 'sawtooth', 0.045, 0.4);
-  som(900, 0.03, 'square', 0.02, 0.2);
-  // a bala sai em um ponto sorteado dentro do circulo de espalhamento
-  const mira = alvoMira();
-  const ang = rndTiro() * Math.PI * 2, raio = Math.sqrt(rndTiro()) * J.disp;
-  const tiro = { x: mira.x + Math.cos(ang) * raio, y: mira.y + Math.sin(ang) * raio };
-  // depois do disparo a arma sobe e abre
-  J.recuo = Math.min(170, J.recuo + s.coice * (J.furia > 0 ? 0.3 : 1));
-  J.lado = Math.max(-60, Math.min(60, J.lado + (rndTiro() - 0.5) * s.coice));
-  J.disp = Math.min(s.espalha * 3.5, J.disp + s.espalha * 0.3);
-  const alvos = J.inimigos.filter(e => !e.fora && naMira(e, s.calibre, tiro))
-    .sort((a, b) => a.z - b.z).slice(0, s.perfura);
-  J.efeitos.push({ tipo: 'faisca', x: tiro.x, y: tiro.y, vida: 0.12 });
-  if (J.lentidao > 0) J.efeitos.push({ tipo: 'rastro', x: tiro.x, y: tiro.y, x0: W * 0.62, y0: H - 40, vida: 0.5, total: 0.5 });   // rastro da bala no Bullet Time
-  let cabecaNoTiro = false;
-  for (const e of alvos) {
-    let d = s.dano * (J.triplo > 0 ? 3 : 1), cat = 'normal', rotulo = '', critico = false;
-    if (rndTiro() < 0.08 * nivel('conhecimento')) { d *= 3; critico = true; cat = 'critico'; rotulo = 'FORA!'; }
-    if ((J.oculos > 0 && !e.proj) || naCabeca(e, tiro)) {   // Óculos Escuros: todo acerto vale cabeça
-      d *= 2.2;
-      if (!e.escudo) {
-        if (!critico) { cat = 'cabeca'; rotulo = 'NA CABEÇA!'; } else rotulo = 'FORA NA CABEÇA!';
-        somCabeca(); J.cabecas++; cabecaNoTiro = true;
-        if (critico) parar(0.04);
-      }
-    }
-    if (nivel('morte')) e.lento = 0.5 + 0.35 * nivel('morte');
-    ferir(e, d, cat, tiro, rotulo);
+// dano de um projétil (ou explosão) em um inimigo, com Sobrecarga e tiro na cabeça
+function calcularDano(e, base, cabeca) {
+  const r = { d: base * (J.triplo > 0 ? 3 : 1), critico: false, cabeca: false };
+  if (rndTiro() < 0.08 * nivel('conhecimento')) { r.d *= 3; r.critico = true; }
+  if (cabeca || (J.oculos > 0 && !e.proj)) { r.d *= J.s.cabeca; r.cabeca = !e.escudo; }   // Óculos Escuros: todo acerto vale cabeça
+  return r;
+}
+
+// aplica o dano já somado em um inimigo; devolve true se foi na cabeça
+function aplicarAcerto(e, r, ponto) {
+  const cat = r.critico ? 'critico' : r.cabeca ? 'cabeca' : 'normal';
+  const rotulo = r.critico ? (r.cabeca ? 'FORA NA CABEÇA!' : 'FORA!') : r.cabeca ? 'NA CABEÇA!' : '';
+  if (r.cabeca) {
+    somCabeca(); J.cabecas++;
+    if (r.critico) parar(0.04);
   }
-  if (!alvos.length) return;
-  marcarAcerto(cabecaNoTiro);
-  abalar(cabecaNoTiro ? 0.09 : 0.05);
+  if (nivel('morte')) e.lento = 0.5 + 0.35 * nivel('morte');
+  ferir(e, r.d, cat, ponto, rotulo);
+  if (!e.fora && !e.escudo && !e.proj) {
+    if (J.s.empurra) e.z = Math.min(1, e.z + J.s.empurra * (1 - e.z) * (e.chefe ? 0.2 : 1));
+    if (J.s.prende) prender(e);
+  }
+  return r.cabeca;
+}
+
+// poderes de Energia que saem de um acerto: Descarga (área) e Corrente (raio)
+function energiaNoAcerto(alvos, ponto) {
   const centro = alvos[0], c = projetar(centro);
   const outros = J.inimigos.filter(e => !e.fora && !alvos.includes(e));
   if (nivel('sangue') && rndTiro() < 0.3) {
-    J.efeitos.push({ tipo: 'explosao', x: tiro.x, y: tiro.y, vida: 0.25 });
+    J.efeitos.push({ tipo: 'explosao', x: ponto.x, y: ponto.y, vida: 0.25 });
     for (const e of outros) {
       if (Math.abs(projetar(e).x - c.x) < 150 && Math.abs(e.z - centro.z) < 0.25) {
-        ferir(e, s.dano * 0.4 * nivel('sangue'));
+        ferir(e, J.s.danoTiro * 0.4 * nivel('sangue'));
       }
     }
   }
@@ -115,9 +105,52 @@ function atirar() {
     if (perto) {
       const q = projetar(perto);
       J.efeitos.push({ tipo: 'raio', x: c.x, y: (c.topo + c.pe) / 2, x2: q.x, y2: (q.topo + q.pe) / 2, vida: 0.15 });
-      ferir(perto, s.dano * 0.6 * nivel('energia'));
+      ferir(perto, J.s.danoTiro * 0.6 * nivel('energia'));
     }
   }
+}
+
+function atirar() {
+  const s = J.s;
+  if (J.furia <= 0) J.municao--;
+  J.espera = J.furia > 0 ? s.intervalo * 0.6 : s.intervalo;
+  J.flash = s.flash;
+  J.ladoTiro = -J.ladoTiro;   // Uzis: uma de cada vez
+  somTiro(J.arma);
+  // cada projétil sai em um ponto sorteado dentro do círculo de espalhamento
+  const mira = alvoMira(), tiros = [];
+  const quantos = s.tiros + (s.duplo && rndTiro() < s.duplo ? 1 : 0);
+  for (let i = 0; i < quantos; i++) {
+    const ang = rndTiro() * Math.PI * 2, raio = Math.sqrt(rndTiro()) * J.disp;
+    tiros.push({ x: mira.x + Math.cos(ang) * raio, y: mira.y + Math.sin(ang) * raio });
+  }
+  // depois do disparo a arma sobe e abre
+  J.recuo = Math.min(170, J.recuo + s.coice * (J.furia > 0 ? 0.3 : 1));
+  J.lado = Math.max(-60, Math.min(60, J.lado + (rndTiro() - 0.5) * s.coice));
+  J.disp = Math.max(J.disp, Math.min(s.espalha * s.abreMax, J.disp + s.espalha * s.abre));
+  if (s.raio) { lancarBuque(tiros[0]); return; }
+
+  // soma o dano por inimigo: a escopeta mostra um número só em cada alvo
+  const acertos = new Map();
+  for (const tiro of tiros) {
+    const alvos = J.inimigos.filter(e => !e.fora && naMira(e, s.calibre, tiro))
+      .sort((a, b) => a.z - b.z).slice(0, s.perfura);
+    J.efeitos.push({ tipo: 'faisca', x: tiro.x, y: tiro.y, vida: 0.12 });
+    if (J.lentidao > 0) J.efeitos.push({ tipo: 'rastro', x: tiro.x, y: tiro.y, x0: W * (J.arma === 'uzis' ? 0.5 + J.ladoTiro * 0.25 : 0.62), y0: H - 40, vida: 0.5, total: 0.5 });   // rastro da bala no Bullet Time
+    for (const e of alvos) {
+      const r = calcularDano(e, s.dano * (s.queda ? Math.max(0.2, 1 - s.queda * e.z) : 1), naCabeca(e, tiro));
+      const a = acertos.get(e);
+      if (!a) acertos.set(e, { ...r, ponto: tiro });
+      else { a.d += r.d; a.critico = a.critico || r.critico; a.cabeca = a.cabeca || r.cabeca; }
+    }
+  }
+  if (!acertos.size) return;
+  let cabecaNoTiro = false;
+  for (const [e, a] of acertos) if (aplicarAcerto(e, a, a.ponto)) cabecaNoTiro = true;
+  marcarAcerto(cabecaNoTiro);
+  abalar(cabecaNoTiro ? 0.09 : 0.05);
+  const alvos = [...acertos.keys()];
+  energiaNoAcerto(alvos, acertos.get(alvos[0]).ponto);
 }
 
 // Bullet Time (antes "câmera lenta"): tecla Espaço/E, barra que enche derrubando inimigos
@@ -147,5 +180,5 @@ function soltarPiada(t) { J.piada = t; J.piadaTempo = 3.5; }
 function recarregar() {
   if (J.recarregando || J.municao === J.s.pente) return;
   J.recarregando = J.s.recarga;
-  som(300, 0.1, 'square', 0.05, 1.5);
+  somRecarga(J.arma);
 }

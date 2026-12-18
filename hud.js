@@ -4,9 +4,14 @@
 function desenharPartida() {
   ctx.save();
   if (J.tremor > 0) ctx.translate((Math.random() - 0.5) * J.tremor * 30, (Math.random() - 0.5) * J.tremor * 30);
+  if (J.zoom > 0.01) {   // luneta: amplia em volta do ponto da mira, então o que está sob a mira não muda
+    const m = alvoMira(), k = 1 + J.s.zoom * J.zoom;
+    ctx.translate(m.x, m.y); ctx.scale(k, k); ctx.translate(-m.x, -m.y);
+  }
   fundo(temaDaFase(forca()));
   [...J.inimigos].sort((a, b) => b.z - a.z).forEach(desenharInimigo);
   desenharEfeitosHab();
+  desenharBuques();
   for (const f of J.efeitos) {
     if (f.tipo === 'texto') txt(f.t, f.x, f.y, f.tam, f.cor);
     else if (f.tipo === 'dano') desenharDano(f);
@@ -16,7 +21,7 @@ function desenharPartida() {
       ctx.beginPath(); ctx.moveTo(f.x, f.y - 9); ctx.lineTo(f.x - 6, f.y); ctx.lineTo(f.x + 5, f.y + 6); ctx.lineTo(f.x, f.y + 18); ctx.stroke();
     } else if (f.tipo === 'faisca') circulo(f.x + (Math.random() - 0.5) * 10, f.y + (Math.random() - 0.5) * 10, 5, '#ffe9a8');
     else if (f.tipo === 'estilhaco') ret(f.x - 4, f.y - 4, 8, 8, f.cor);
-    else if (f.tipo === 'explosao') circulo(f.x, f.y, (f.r || 90) * (1 - f.vida / 0.25) + 20, 'rgba(192,75,255,0.45)');
+    else if (f.tipo === 'explosao') circulo(f.x, f.y, (f.r || 90) * (1 - f.vida / 0.25) + 20, f.cor || 'rgba(192,75,255,0.45)');
     else if (f.tipo === 'rastro') {
       ctx.strokeStyle = `rgba(220,180,255,${f.vida / f.total * 0.8})`; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(f.x0, f.y0); ctx.lineTo(f.x, f.y); ctx.stroke();
@@ -36,7 +41,7 @@ function desenharPartida() {
     v.addColorStop(0, 'rgba(60,10,140,0)'); v.addColorStop(1, 'rgba(60,10,140,0.6)');
     ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
   }
-  desenharM16(ctx, alvoMira(), J.flash, J.recarregando ? Math.sin(Math.PI * (1 - J.recarregando / J.s.recarga)) : 0);
+  desenharArma(alvoMira(), J.flash, J.recarregando ? Math.sin(Math.PI * (1 - J.recarregando / J.s.recarga)) : 0);
   if (J.clarao > 0) ret(0, 0, W, H, `rgba(255,255,255,${Math.min(0.96, J.clarao)})`);
   if (J.dor > 0) ret(0, 0, W, H, `rgba(177,77,255,${J.dor})`);
 
@@ -49,7 +54,8 @@ function desenharPartida() {
   txt(J.infinito ? `✦ ${Math.round(J.exibF)} fragmentos` : `$ ${Math.round(J.exibD)}`, W - 170, 62, J.bump > 0 ? 22 : 18, J.infinito ? '#c58bff' : '#e3c9ff');
   caixa(W - 220, H - 80, 200, 60, '#000a', '#888');
   txt(J.recarregando ? 'RECARREGANDO' : `${J.municao} / ${J.s.pente}`, W - 120, H - 50, J.recarregando ? 20 : 28);
-  txt('clique: atirar · Espaço: Bullet Time · Q: habilidade · R: recarregar · M: som · Esc: pausar', 20, H - 22, 15, '#aaa', 'left', 'normal');
+  txt(ARMAS[J.arma].curto, W - 120, H - 94, 15, ARMAS[J.arma].cor);
+  txt((J.s.zoom ? 'direito: zoom · ' : '') + 'clique: atirar · Espaço: Bullet Time · Q: habilidade · R: recarregar · M: som · Esc: pausar', 20, H - 22, 15, '#aaa', 'left', 'normal');
   desenharSlotQ();
   desenharLigacao();
   if (J.aviso > 0) {
@@ -90,6 +96,7 @@ function desenharPartida() {
     txt(J.grito, W / 2, 225, tam, '#f0a6ff');
   }
   // mira
+  if (J.zoom > 0.6) { desenharMarcador(); return; }   // a luneta já tem a própria mira
   ctx.strokeStyle = '#c58bff'; ctx.lineWidth = 3;
   ctx.beginPath();
   const m = alvoMira();
@@ -99,5 +106,9 @@ function desenharPartida() {
     ctx.lineTo(m.x + dx * 14, m.y + dy * 14);
   }
   ctx.stroke();
+  if (J.s.raio) {   // área que o buquê vai pegar
+    ctx.strokeStyle = 'rgba(255,140,245,0.35)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(m.x, m.y, J.s.raio, 0, Math.PI * 2); ctx.stroke();
+  }
   desenharMarcador();
 }

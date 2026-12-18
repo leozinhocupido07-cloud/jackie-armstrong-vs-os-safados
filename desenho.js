@@ -32,7 +32,7 @@ function caixa(x, y, w, h, fundo, borda) {
 
 function botao(rotulo, x, y, w, h, acao, ativo = true, cor = '#a24bff') {
   const sobre = ativo && mouse.x > x && mouse.x < x + w && mouse.y > y && mouse.y < y + h;
-  caixa(x, y, w, h, sobre ? cor : 'rgba(25,15,40,0.92)', ativo ? cor : '#444');
+  caixa(x, y, w, h, sobre ? (rotulo ? cor : '#4a2a70') : 'rgba(25,15,40,0.92)', ativo ? cor : '#444');
   txt(rotulo, x + w / 2, y + h / 2, 22, ativo ? '#fff' : '#777');
   if (ativo) botoes.push({ x, y, w, h, acao });
 }

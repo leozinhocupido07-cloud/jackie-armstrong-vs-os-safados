@@ -33,9 +33,10 @@ const precoDe = JACKIE.dados.precoDe;
 // ---------- estado ----------
 let tela = 'menu';
 let botoes = [];
-let mouse = { x: W / 2, y: H / 2, baixo: false };
+let mouse = { x: W / 2, y: H / 2, baixo: false, direito: false, toque: false };
 let J = null;          // partida em andamento
 let aba = 'balas';
+let armaLoja = '';     // arma mostrada na aba ARMAS (vazio = a escolhida)
 let voltarDaLoja = 'menu';
 let relogio = 0;
 
@@ -49,18 +50,26 @@ function posicao(ev) {
   mouse.x = (ev.clientX - r.left) * W / r.width;
   mouse.y = (ev.clientY - r.top) * H / r.height;
 }
-addEventListener('pointermove', posicao);
+// Com um botão já apertado, o navegador avisa o segundo botão por pointermove (e não por pointerdown).
+// Sem isto a sniper não atiraria com o zoom ligado. ev.buttons diz quais botões estão apertados agora.
+function botoesDoMouse(ev) {
+  mouse.direito = (ev.buttons & 2) !== 0;
+  if (!(ev.buttons & 1)) mouse.baixo = false;
+  else if (ev.button === 0 && tela === 'jogo') mouse.baixo = mouse.toque = true;   // toque: guarda o clique mais curto que um quadro
+}
+addEventListener('pointermove', ev => { posicao(ev); if (ev.button !== -1) botoesDoMouse(ev); });
 cv.addEventListener('pointerdown', ev => {
   posicao(ev);
   if (!audio) try { audio = new AudioContext(); } catch (e) {}
-  if (ev.button !== 0) return;
-  if (tela === 'jogo') { mouse.baixo = true; return; }
+  botoesDoMouse(ev);
+  if (ev.button !== 0 || tela === 'jogo') return;
   const b = botoes.find(b => mouse.x > b.x && mouse.x < b.x + b.w && mouse.y > b.y && mouse.y < b.y + b.h);
   if (b) { botoes = []; b.acao(); }
   else if (J && J.resIni !== undefined) J.resPula = true;   // clique fora dos botões pula a contagem
 });
-addEventListener('pointerup', () => mouse.baixo = false);
-cv.addEventListener('contextmenu', ev => { ev.preventDefault(); if (tela === 'jogo') recarregar(); });
+addEventListener('pointerup', botoesDoMouse);
+addEventListener('pointercancel', () => { mouse.baixo = mouse.direito = false; });
+cv.addEventListener('contextmenu', ev => { ev.preventDefault(); if (tela === 'jogo' && !J.s.zoom) recarregar(); });   // na sniper o botão direito é o zoom
 addEventListener('keydown', ev => {
   if (ev.key === 'F3') { ev.preventDefault(); JACKIE.fps.alternar(); }
   if (ev.code === 'Space' || ev.key === 'e' || ev.key === 'E') { ev.preventDefault(); if (tela === 'jogo') usarHabilidade(); }
@@ -72,7 +81,7 @@ addEventListener('keydown', ev => {
     else if (tela === 'pausa') tela = 'jogo';
   }
 });
-addEventListener('blur', () => { mouse.baixo = false; if (tela === 'jogo') tela = 'pausa'; });
+addEventListener('blur', () => { mouse.baixo = mouse.direito = false; if (tela === 'jogo') tela = 'pausa'; });
 
 function quadro(agora) {
   const dt = Math.min(0.05, (agora - relogio) / 1000 || 0);

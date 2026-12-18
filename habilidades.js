@@ -69,7 +69,7 @@ function explodirGranada(g) {
     J.efeitos.push({ tipo: 'estilhaco', x: g.x, y: g.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 200,
       cor: cores[i % cores.length], vida: 0.5 + Math.random() * 0.6 });
   }
-  const dano = J.s.dano * qValor('granada');
+  const dano = J.s.danoBala * qValor('granada');
   for (const e of [...J.inimigos]) {
     if (e.fora || e.proj === 'caixa') continue;
     const p = projetar(e), cy = (p.topo + p.pe) / 2;

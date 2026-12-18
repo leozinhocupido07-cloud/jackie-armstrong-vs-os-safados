@@ -4,7 +4,7 @@
 JACKIE.dados.melhorias = {
   balas: [
     { id: 'dano', nome: 'Munição pesada', desc: '+35% de dano · AUMENTA o recuo', max: 12, custo: 250 },
-    { id: 'perfura', nome: 'Bala perfurante', desc: 'atravessa +1 alvo · AUMENTA o recuo', max: 3, custo: 900 },
+    { id: 'perfura', nome: 'Bala perfurante', desc: 'atravessa +1 alvo (Sniper e Buquê: +10% de dano)', max: 3, custo: 900 },
     { id: 'calibre', nome: 'Calibre grosso', desc: 'mais fácil acertar', max: 4, custo: 350 },
   ],
   arma: [

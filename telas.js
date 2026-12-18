@@ -2,7 +2,7 @@
 
 // Telas: menu, fases, fala do Jackie, preparo, loja, resultados e pausa.
 // (a tela "subiu de nível" está em conta.js)
-function irLoja(origem) { voltarDaLoja = origem; tela = 'loja'; }
+function irLoja(origem) { voltarDaLoja = origem; armaLoja = ''; tela = 'loja'; }
 const briefing = fase => { J = { fase }; tela = 'fala'; };
 
 // escolha da habilidade do Q antes da partida (fica salva em save.habQ)
@@ -26,6 +26,20 @@ function seletorHabilidade(x, y) {
   }
 }
 
+// escolha da arma antes da partida (fica salva em save.arma)
+function seletorArma(x, y) {
+  const atual = armaEscolhida();
+  txt('ARMA', x, y, 15, '#dcb8ff', 'left');
+  Object.keys(ARMAS).forEach((id, i) => {
+    const ok = armaDesbloqueada(id), bx = x + i * 111, sel = id === atual, cor = ok ? ARMAS[id].cor : '#4a3d60';
+    botao('', bx, y + 14, 105, 60, () => { save.arma = id; gravar(); }, ok, sel ? '#fff' : cor);
+    desenharIconeArma(id, bx + 52, y + 36, 19, cor);
+    txt(ok ? ARMAS[id].curto : 'Nível ' + nivelDaRecompensa('arma', id), bx + 52, y + 65, 12, ok ? '#fff' : '#8a7aa5');
+    if (sel) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.strokeRect(bx - 2, y + 12, 109, 64); }
+  });
+  txt(ARMAS[atual].desc, x, y + 92, 15, '#ccc', 'left', 'normal');
+}
+
 function telaMenu() {
   if (nivelJackie() > save.nivelVisto) { seguirOuNivel(() => { tela = 'menu'; }); return; }
   fundo();
@@ -35,7 +49,7 @@ function telaMenu() {
   txt('atire para não casar', 360, 208, 22, '#dcb8ff');
   botao(save.fase > 1 ? `CONTINUAR (fase ${save.fase})` : 'INICIAR', 200, 260, 320, 60, () => briefing(save.fase));
   botao('ESCOLHER FASE', 200, 335, 320, 60, () => tela = 'fases');
-  botao('MODO INFINITO', 200, 410, 320, 60, () => { if (slotQLiberado()) tela = 'preparo'; else iniciar(1, true); });
+  botao('MODO INFINITO', 200, 410, 320, 60, () => tela = 'preparo');
   botao('MELHORIAS', 200, 485, 320, 60, () => irLoja('menu'));
   botao('APAGAR PROGRESSO', 200, 560, 320, 44, () => {
     if (confirm('Apagar todo o progresso?')) { save = novoSave(); gravar(); }
@@ -53,11 +67,12 @@ function telaPreparo() {
   fundo();
   ret(0, 0, W, H, '#0008');
   txt('MODO INFINITO', W / 2, 110, 46, '#c58bff');
-  txt('Escolha a habilidade que o Jackie leva no Q', W / 2, 165, 22, '#dcb8ff', 'center', 'normal');
-  caixa(300, 230, 680, 120, '#000c', '#a24bff');
-  seletorHabilidade(330, 245);
-  botao('COMEÇAR', W / 2 - 160, 420, 320, 64, () => iniciar(1, true));
-  botao('VOLTAR', W / 2 - 160, 500, 320, 52, () => tela = 'menu');
+  txt('Escolha a arma e a habilidade do Jackie', W / 2, 160, 22, '#dcb8ff', 'center', 'normal');
+  caixa(270, 195, 740, 250, '#000c', '#a24bff');
+  seletorArma(307, 220);
+  seletorHabilidade(307, 345);
+  botao('COMEÇAR', W / 2 - 160, 475, 320, 64, () => iniciar(1, true));
+  botao('VOLTAR', W / 2 - 160, 553, 320, 52, () => tela = 'menu');
 }
 
 function telaFases() {
@@ -77,14 +92,15 @@ function telaFala() {
   const f = J.fase;
   const i = f % 3 === 0 ? ART.busto : ART.bracos;
   arte(i, 280, 150, 570);
-  txt(`FASE ${f} · ${NOMES_FASE[f - 1]}`, 840, 120, 42, '#c58bff');
-  txt('chefe: ' + chefeDaFase(f).nome, 840, 175, 26, '#e58bff');
-  caixa(520, 220, 660, 220, '#000c', '#a24bff');
-  txt('JACKIE', 550, 255, 24, '#dcb8ff', 'left');
-  quebrar(FALAS[f - 1], 550, 305, 600, 28, '#fff');
-  botao('BORA', 520, 470, 320, 60, () => iniciar(f, false));
-  botao('MELHORIAS', 860, 470, 320, 60, () => irLoja('fala'));
-  botao('MENU', 520, 540, 660, 44, () => tela = 'menu');
+  txt(`FASE ${f} · ${NOMES_FASE[f - 1]}`, 850, 55, 40, '#c58bff');
+  txt('chefe: ' + chefeDaFase(f).nome, 850, 102, 24, '#e58bff');
+  caixa(520, 130, 660, 215, '#000c', '#a24bff');
+  txt('JACKIE', 550, 162, 24, '#dcb8ff', 'left');
+  quebrar(FALAS[f - 1], 550, 208, 600, 28, '#fff');
+  botao('BORA', 520, 360, 320, 56, () => iniciar(f, false));
+  botao('MELHORIAS', 860, 360, 320, 56, () => irLoja('fala'));
+  botao('MENU', 520, 426, 660, 40, () => tela = 'menu');
+  seletorArma(520, 490);
   seletorHabilidade(520, 610);
 }
 
@@ -96,7 +112,7 @@ function comprar(m, moeda, preco) {
   gravar();
 }
 
-const ABAS = [['balas', 'BALAS'], ['arma', 'ARMA'], ['paranormal', 'PARANORMAL'], ['bullet', 'BULLET TIME'], ['habilidades', 'HABILIDADES Q']];
+const ABAS = [['balas', 'BALAS'], ['arma', 'ARMAS'], ['paranormal', 'PARANORMAL'], ['bullet', 'BULLET TIME'], ['habilidades', 'HABILIDADES Q']];
 
 function telaLoja() {
   fundo();
@@ -106,16 +122,27 @@ function telaLoja() {
   ABAS.forEach(([id, nome], i) => {
     botao((aba === id ? '▶ ' : '') + nome, 100 + i * 220, 115, 205, 46, () => aba = id);
   });
+  // aba ARMAS: um botão por arma no topo; a lista mostra as melhorias da arma marcada
+  const armas = aba === 'arma', qual = armaLoja || armaEscolhida(), semArma = armas && !armaDesbloqueada(qual);
+  if (armas) Object.keys(ARMAS).forEach((id, i) => {
+    const ok = armaDesbloqueada(id), cor = ok ? ARMAS[id].cor : '#6d5a8a', bx = 200 + i * 148;
+    botao('', bx, 172, 140, 50, () => armaLoja = id, true, id === qual ? '#fff' : cor);
+    desenharIconeArma(id, bx + 28, 197, 15, cor);
+    txt(ARMAS[id].curto, bx + 92, ok ? 197 : 189, 14, ok ? '#fff' : '#8a7aa5');
+    if (!ok) txt('nível ' + nivelDaRecompensa('arma', id), bx + 92, 208, 12, '#8a7aa5');
+    if (id === qual) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.strokeRect(bx - 2, 170, 144, 54); }
+  });
   const moeda = aba === 'paranormal' ? 'fragmentos' : 'dinheiro';
-  const lista = MELHORIAS[aba], h = lista.length > 5 ? 58 : 72, passo = h + 8;
+  const lista = armas ? JACKIE.dados.melhoriasDaArma(qual) : MELHORIAS[aba];
+  const topo = armas ? 234 : 178, h = armas ? 54 : lista.length > 5 ? 58 : 72, passo = h + 8;
   lista.forEach((m, i) => {
-    const y = 178 + i * passo, n = nivel(m.id), preco = precoDe(m, n);
-    const trancada = m.hab && !habDesbloqueada(m.hab);
+    const y = topo + i * passo, n = nivel(m.id), preco = precoDe(m, n);
+    const trancada = semArma || (m.hab && !habDesbloqueada(m.hab));
     caixa(200, y, 880, h, '#150d24ee', trancada ? '#333' : (m.cor || '#555'));
     if (m.hab) desenharIcone(m.hab, 232, y + h / 2, 15, trancada ? '#4a3d60' : m.cor);
     const x0 = m.hab ? 262 : 224;
     txt(m.nome, x0, y + h * 0.32, h > 60 ? 24 : 20, trancada ? '#777' : (m.cor || '#fff'), 'left');
-    txt(trancada ? `Libera no nível ${nivelDaRecompensa('habilidade', m.hab)} do Jackie` : m.desc, x0, y + h * 0.72, 15, '#bbb', 'left', 'normal');
+    txt(trancada ? `Libera no nível ${semArma ? nivelDaRecompensa('arma', qual) : nivelDaRecompensa('habilidade', m.hab)} do Jackie` : m.desc, x0, y + h * 0.72, 15, '#bbb', 'left', 'normal');
     for (let k = 0; k < m.max; k++) ret(625 + k * (240 / m.max), y + h / 2 - 8, 240 / m.max - 4, 16, k < n ? (m.cor || '#a24bff') : '#333');
     const rotulo = n >= m.max ? 'MÁXIMO' : (moeda === 'dinheiro' ? `$ ${preco}` : `✦ ${preco}`);
     botao(rotulo, 880, y + (h - 46) / 2, 180, 46, () => comprar(m, moeda, preco), !trancada && n < m.max && save[moeda] >= preco);

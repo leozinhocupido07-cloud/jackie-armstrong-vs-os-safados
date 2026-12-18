@@ -154,6 +154,26 @@ Cada ação agora tem retorno imediato, nos dois modos. Dificuldade, save e seme
 - **Save v3**: novos campos `xp`, `nivelVisto` e `habQ`. Quem já tinha progresso ganha XP estimado e vê a tela de desbloqueios com tudo que já merecia (o backup do save antigo continua automático).
 - Testado: migração de saves v1 e v2; curva de XP; as 6 habilidades por script (bloqueio, atordoamento, fúria, óculos, recuo e granada em área); Bullet Time a 3%; um robô sem usar o Q manteve a mesma dificuldade e a mesma semente dá o mesmo resultado; sem erros no console.
 
+## 14. Plano 2.0, Etapa 4: armas novas (18/12/2026)
+
+Cinco armas além da M16. A escolha aparece antes da fase e antes do modo infinito (a tela de preparo agora abre sempre).
+
+| Arma | Nível | Como joga |
+|---|---|---|
+| M16 | 1 | equilibrada; ficou exatamente como era |
+| Escopeta "Separação Total" | 4 | oito chumbos por tiro, empurra o alvo, forte de perto e fraca de longe |
+| Sniper "Visualizou e Não Respondeu" | 9 | atravessa todo mundo na linha, cabeça vale 4x, zoom segurando o botão direito |
+| Uzis duplas | 13 | uma em cada mão, cadência altíssima e muito espalhamento |
+| Lança-buquê | 20 | o buquê voa até a mira e explode em área; ótimo contra grupos |
+| Besta do Anticupido | 25 | a flecha prende o inimigo por 2 s (chefes 1 s, com intervalo de 4 s entre uma prisão e outra) |
+
+- **Loja**: a aba ARMA virou ARMAS, com um botão por arma no topo. Cada arma tem cadência, recuo, precisão, pente e recarga, e as cinco novas têm uma melhoria só delas. Balas, Energia e Bullet Time valem para todas. O que já estava comprado ficou na M16.
+- **Bala perfurante** dá +10% de dano na Sniper e no Lança-buquê, que já acertam vários de uma vez.
+- **Granada de Confete** passou a usar um dano-base próprio, para valer o mesmo com qualquer arma.
+- **Save versão 4**: guarda a arma escolhida. Saves antigos são convertidos.
+- **Equilíbrio**: ajustado com um robô que joga as fases e o infinito com cada arma, com e sem melhorias.
+- **Desbloqueio por conquista** fica para a Etapa 6, quando as conquistas existirem.
+
 ---
 
 ## Arquivos do projeto
@@ -163,7 +183,7 @@ Cada ação agora tem retorno imediato, nos dois modos. Dificuldade, save e seme
 | `index.html` | página que carrega tudo |
 | `base.js` | espaço de nomes `JACKIE`, números aleatórios com semente, contador de FPS (tecla F3) |
 | `dados/melhorias.js` | lista de melhorias da loja e a fórmula de preço |
-| `dados/armas.js` | valores-base das armas (hoje só a M16) |
+| `dados/armas.js` | valores de todas as armas e as melhorias de cada uma |
 | `dados/habilidades.js` | Bullet Time e as 6 habilidades do Q (nomes, recargas, valores) |
 | `dados/niveis.js` | curva de XP e tabela de recompensas do nível 2 ao 30 |
 | `conta.js` | XP, nível do Jackie, desbloqueios e a tela "subiu de nível" |
@@ -183,6 +203,8 @@ Cada ação agora tem retorno imediato, nos dois modos. Dificuldade, save e seme
 | `chefes.js` | os chefes e suas habilidades |
 | `infinito.js` | combo, estilhaços, caixas de poder |
 | `arma.js` | desenho da M16 em primeira pessoa |
+| `arma_desenhos.js` | desenho das outras cinco armas e da luneta |
+| `arsenal.js` | arma escolhida, buquê, flecha que prende, sons e ícones das armas |
 | `cenario.js` | os quatro cenários |
 | `falas.js` | **todas as piadas do Jackie** (pode editar à vontade) |
 | `som.js` | sons e música |
@@ -194,7 +216,8 @@ Cada ação agora tem retorno imediato, nos dois modos. Dificuldade, save e seme
 |---|---|
 | Mouse | mirar |
 | Clique (segurar) | atirar |
-| `R` ou botão direito | recarregar |
+| `R` ou botão direito | recarregar (na Sniper, só `R`) |
+| Botão direito (segurar), na Sniper | zoom |
 | `Espaço` ou `E` | Bullet Time (quando a barra estiver cheia) |
 | `Q` | habilidade escolhida (libera no nível 3 do Jackie) |
 | `M` | ligar/desligar o som |

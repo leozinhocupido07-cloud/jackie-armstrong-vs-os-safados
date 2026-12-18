@@ -1,17 +1,28 @@
 'use strict';
 
 // Partida: estado, ondas, criação de inimigos e o passo de atualização.
-function stats() {
-  const b = JACKIE.dados.armas.m16;   // Etapa 4: passa a ser a arma escolhida
+// id = arma usada. Balas e Energia valem para todas; o resto é da própria arma (a M16 usa os ids sem prefixo)
+function stats(id) {
+  const b = ARMAS[id], n = k => nivel(id === 'm16' ? k : `${id}_${k}`), esp = b.especial ? n(b.especial.id) : 0;
+  const perfuraTudo = b.perfura >= 99 || b.raio;   // nessas, "Bala perfurante" vira dano
+  const tiros = (b.tiros || 1) + (id === 'escopeta' ? esp : 0);
+  const dano = b.dano * (1 + 0.35 * nivel('dano')) * (perfuraTudo ? 1 + 0.1 * nivel('perfura') : 1);
   return {
-    dano: b.dano * (1 + 0.35 * nivel('dano')),
+    dano, tiros, danoTiro: dano * tiros,
+    danoBala: ARMAS.m16.dano * (1 + 0.35 * nivel('dano')),   // base da Granada de Confete: igual com qualquer arma
     perfura: b.perfura + nivel('perfura'),
     calibre: b.calibre + 6 * nivel('calibre'),
-    intervalo: b.intervalo / (1 + 0.12 * nivel('cadencia')),
-    pente: b.pente + 15 * nivel('pente'),
-    recarga: b.recarga * Math.pow(0.85, nivel('recarga')),
-    coice: (b.coice + 1.1 * nivel('dano') + 0.7 * nivel('cadencia') + 1.5 * nivel('perfura')) * (1 - 0.15 * nivel('freio')),
-    espalha: (b.espalha + 1.4 * nivel('cadencia')) * (1 - 0.18 * nivel('precisao')),
+    intervalo: b.intervalo / (1 + 0.12 * n('cadencia')),
+    pente: b.pente + b.pentePasso * n('pente'),
+    recarga: b.recarga * Math.pow(0.85, n('recarga')),
+    coice: (b.coice + (1.1 * nivel('dano') + 0.7 * n('cadencia') + 1.5 * nivel('perfura')) * (b.coice / 9)) * (1 - 0.15 * n('freio')),
+    espalha: (b.espalha + 1.4 * n('cadencia') * (b.espalha / 11)) * (1 - 0.18 * n('precisao')),
+    abre: b.abre, abreMax: b.abreMax, volta: b.volta, flash: b.flash, zoom: b.zoom || 0,
+    queda: b.queda || 0, empurra: b.empurra || 0,
+    cabeca: (b.cabeca || 2.2) + (id === 'sniper' ? 0.5 * esp : 0),
+    duplo: id === 'uzis' ? 0.08 * esp : 0,
+    raio: b.raio ? b.raio * (1 + 0.15 * esp) + 6 * nivel('calibre') : 0,
+    prende: b.prende ? b.prende + 0.5 * esp : 0,
     // Bullet Time (melhorias da aba BULLET TIME)
     btDur: JACKIE.dados.habilidades.bulletTime.duracao + nivel('bt_duracao'),
     btCarga: 1 + 0.2 * nivel('bt_carga'),
@@ -20,9 +31,9 @@ function stats() {
 }
 
 function iniciar(fase, infinito, semente = JACKIE.semente()) {
-  const s = stats();
+  const arma = armaEscolhida(), s = stats(arma);
   J = {
-    fase, infinito, onda: 1, s, semente,
+    fase, infinito, onda: 1, arma, s, semente, tempo: 0,
     // três fluxos de sorteio (ver base.js): mundo (ondas e inimigos), extras (caixas de poder) e tiro
     rng: { mundo: JACKIE.rng(semente), extras: JACKIE.rng(semente ^ 0x9e3779b9), tiro: JACKIE.rng(semente ^ 0x85ebca6b) },
     vida: 100, energia: 0, lentidao: 0, recuo: 0, lado: 0, disp: s.espalha, municao: s.pente, recarregando: 0, espera: 0,
@@ -36,6 +47,8 @@ function iniciar(fase, infinito, semente = JACKIE.semente()) {
     // nível do Jackie e habilidades (conta.js, habilidades.js)
     xpGanho: 0, btTotal: s.btDur, btAtivo: false, batida: 0,
     qId: habEscolhida(), qRec: 0, qMax: 1, qFlash: 0, bloqueio: 0, oculos: 0, granada: null, ligacaoT: 0,
+    // armas (arsenal.js)
+    zoom: 0, ladoTiro: 1, buques: [],
   };
   prepararOnda();
   tela = 'jogo';
@@ -85,14 +98,16 @@ function criarInimigo(chefe, fonte = rnd) {
 }
 
 function atualizar(dt) {
+  J.tempo += dt;
   J.espera -= dt;
   J.lentidao -= dt;
   const ritmo = J.lentidao > 0 ? J.s.btEscala : 1;
   const atirando = mouse.baixo && !J.recarregando;
-  const volta = Math.exp(-dt * (atirando ? 1.2 : 7));
+  const volta = Math.exp(-dt * (atirando ? J.s.volta : 7));
   J.recuo *= volta;
   J.lado *= volta;
-  J.disp = Math.max(J.s.espalha, J.disp - dt * (atirando ? 12 : 90));
+  J.zoom += ((J.s.zoom && mouse.direito ? 1 : 0) - J.zoom) * Math.min(1, dt * 10);   // luneta da sniper
+  J.disp = Math.max(J.s.espalha * (1 - 0.97 * J.zoom), J.disp - dt * (J.s.zoom ? 260 : atirando ? 12 : 90));
   J.flash -= dt;
   J.dor -= dt;
   J.aviso -= dt;
@@ -102,6 +117,7 @@ function atualizar(dt) {
   if (J.comboTempo <= 0 && J.combo) perderCombo();
   atualizarSuco(dt);
   atualizarHabilidades(dt);
+  atualizarBuques(dt);
   J.gritoTempo -= dt;
   J.tremor -= dt;
   J.furia -= dt;
@@ -112,10 +128,11 @@ function atualizar(dt) {
   }
   if (J.recarregando) {
     J.recarregando -= dt;
-    if (J.recarregando <= 0) { J.recarregando = 0; J.municao = J.s.pente; som(600, 0.1, 'square', 0.05, 1.3); }
-  } else if (mouse.baixo && J.espera <= 0) {
+    if (J.recarregando <= 0) { J.recarregando = 0; J.municao = J.s.pente; somRecarregou(J.arma); }
+  } else if ((mouse.baixo || mouse.toque) && J.espera <= 0) {
     if (J.municao > 0) atirar(); else recarregar();
   }
+  mouse.toque = false;
 
   if (J.chefePendente && J.restantes <= J.metade) {
     const tipo = J.chefePendente;
