@@ -20,6 +20,14 @@ JACKIE.dados.melhorias = {
     { id: 'conhecimento', nome: 'ENERGIA · Sobrecarga', desc: 'chance de dano triplo', max: 5, custo: 180, cor: '#e58bff' },
     { id: 'energia', nome: 'ENERGIA · Corrente', desc: 'raio pula para outro alvo', max: 5, custo: 250, cor: '#a24bff' },
   ],
+  // pagas com dinheiro; o efeito está em stats() (partida.js)
+  bullet: [
+    { id: 'bt_duracao', nome: 'Bullet Time · Duração', desc: '+1 segundo de Bullet Time', max: 5, custo: 300 },
+    { id: 'bt_carga', nome: 'Bullet Time · Carga', desc: 'a barra enche 20% mais rápido', max: 5, custo: 300 },
+    { id: 'bt_parar', nome: 'Bullet Time · Tempo parado', desc: 'inimigos cada vez mais lentos (no máximo, quase parados)', max: 4, custo: 600 },
+  ],
+  // preenchida em dados/habilidades.js
+  habilidades: [],
 };
 JACKIE.dados.precoDe = (m, n) => Math.round(m.custo * Math.pow(m.cor ? 1.8 : 1.32, n) / 5) * 5;
 

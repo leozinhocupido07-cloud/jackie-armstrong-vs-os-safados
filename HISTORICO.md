@@ -145,6 +145,15 @@ Cada ação agora tem retorno imediato, nos dois modos. Dificuldade, save e seme
 - **Raridades** definidas em `dados/raridades.js` com o brilho pronto em `suco.js` (raro azul, épico roxo pulsando com partículas, lendário dourado com raios e tremor). Ainda não aparecem no jogo: entram com cartas, baús e skins.
 - Testado: sem erros no console; um robô mostrou a mesma curva de dificuldade (fases 1 a 7 vencidas, 9 perdida, infinito até a onda 6); mesma semente com tiros dá o mesmo resultado; o pior quadro (30 inimigos, 20 números, 40 moedas) desenha em menos de 1 ms.
 
+## 13. Plano 2.0, Etapa 3: nível do Jackie, Bullet Time e habilidades (18/12/2026)
+
+- **Nível do Jackie**: o XP vem de abates (2, chefe 40), fases concluídas (60 + 10 por fase) e ondas do infinito (15 por onda). O nível N custa 80 + 25×N XP para o próximo; o nível 30 pede cerca de 13 mil XP. O menu mostra a barra de XP, e a tela de resultado ganhou a linha XP.
+- **Recompensas** (`dados/niveis.js`, níveis 2 a 30): espaço do Q e Bloquear Contato no nível 3; Fúria no 5; Óculos no 8; Granada no 12; Ligação da Ex no 15; Visualizou e Não Respondeu no 18; dinheiro ou fragmentos de bônus em vários níveis. Armas (níveis 4, 9, 13, 20, 25) e baús grátis aparecem na lista como *em breve* e passam a valer quando as Etapas 4 e 6 chegarem. Ao subir de nível, uma tela mostra o que foi desbloqueado e entrega os bônus uma única vez.
+- **Bullet Time**: a câmera lenta foi renomeada. Ganhou vinheta roxa, rastro das balas, batida grave e um som ao acabar. Na loja, aba **BULLET TIME** (dinheiro): duração (+1 s por nível), carga da barra (+20% por nível) e tempo parado (no nível máximo os inimigos andam a 3% da velocidade).
+- **Habilidades do Q** (6): Bloquear Contato, Ligação da Ex (a Antonella liga), Fúria do Solteiro, Óculos Escuros, Visualizou e Não Respondeu e Granada de Confete. Cada uma tem recarga, ícone e som próprios e uma melhoria na aba **HABILIDADES Q** da loja (efeito maior e recarga 15% menor por nível). A escolha é feita na tela de fala de cada fase e numa tela de preparo antes do Modo Infinito, e fica salva.
+- **Save v3**: novos campos `xp`, `nivelVisto` e `habQ`. Quem já tinha progresso ganha XP estimado e vê a tela de desbloqueios com tudo que já merecia (o backup do save antigo continua automático).
+- Testado: migração de saves v1 e v2; curva de XP; as 6 habilidades por script (bloqueio, atordoamento, fúria, óculos, recuo e granada em área); Bullet Time a 3%; um robô sem usar o Q manteve a mesma dificuldade e a mesma semente dá o mesmo resultado; sem erros no console.
+
 ---
 
 ## Arquivos do projeto
@@ -155,7 +164,10 @@ Cada ação agora tem retorno imediato, nos dois modos. Dificuldade, save e seme
 | `base.js` | espaço de nomes `JACKIE`, números aleatórios com semente, contador de FPS (tecla F3) |
 | `dados/melhorias.js` | lista de melhorias da loja e a fórmula de preço |
 | `dados/armas.js` | valores-base das armas (hoje só a M16) |
-| `dados/habilidades.js` | duração e carga da câmera lenta |
+| `dados/habilidades.js` | Bullet Time e as 6 habilidades do Q (nomes, recargas, valores) |
+| `dados/niveis.js` | curva de XP e tabela de recompensas do nível 2 ao 30 |
+| `conta.js` | XP, nível do Jackie, desbloqueios e a tela "subiu de nível" |
+| `habilidades.js` | uso e efeitos das habilidades do Q, ícones e o botão Q do HUD |
 | `dados/raridades.js` | as quatro raridades (Comum, Raro, Épico, Lendário), cores e chance nos baús |
 | `suco.js` | números de dano, marcador de acerto, hitstop, moedas voando, resultado contando, brilho de raridade, sons de combo |
 | `save.js` | progresso salvo, com versão, migração e cópia de segurança |
@@ -183,7 +195,8 @@ Cada ação agora tem retorno imediato, nos dois modos. Dificuldade, save e seme
 | Mouse | mirar |
 | Clique (segurar) | atirar |
 | `R` ou botão direito | recarregar |
-| `Espaço` ou `E` | câmera lenta (quando a barra estiver cheia) |
+| `Espaço` ou `E` | Bullet Time (quando a barra estiver cheia) |
+| `Q` | habilidade escolhida (libera no nível 3 do Jackie) |
 | `M` | ligar/desligar o som |
 | `F3` | mostrar/esconder o contador de FPS |
 | `Esc` | pausar |

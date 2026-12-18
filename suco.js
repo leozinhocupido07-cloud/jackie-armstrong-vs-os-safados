@@ -168,12 +168,12 @@ function desenharContagem(linhas, x, y) {
     if (!J.resDing && tempo >= inicio(linhas.length) + 0.1) { J.resDing = true; somDing(); }
   }
   linhas.forEach(([rotulo, valor, pre, cor], i) => {
-    const cx = x + (i % 2) * 320, cy = y + Math.floor(i / 2) * 34;
+    const cx = x + (i % 2) * 320, cy = y + Math.floor(i / 2) * 30;
     const p = Math.max(0, Math.min(1, (tempo - inicio(i)) / 0.45));
     txt(rotulo, cx, cy, 18, p > 0 ? '#dcb8ff' : '#5b4a78', 'left', 'normal');
     if (p > 0) txt(pre + Math.round(valor * (1 - Math.pow(1 - p, 3))), cx + 290, cy, 24, p >= 1 ? cor : '#fff', 'right');
   });
-  if (J.resDing) txt('clique para pular', x, y + 3 * 34 + 8, 13, '#7a6a99', 'left', 'normal');
+  if (!J.resPula && !J.resDing) txt('clique fora dos botões para pular', 1180, y - 15, 13, '#7a6a99', 'right', 'normal');
 }
 
 // ---------- raridade (brilho em volta de um cartão) ----------

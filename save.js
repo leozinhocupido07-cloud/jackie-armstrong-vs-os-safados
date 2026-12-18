@@ -6,11 +6,13 @@ const CHAVE_SAVE = 'jackie-save';
 const CHAVE_BACKUP = 'jackie-save-backup';
 
 JACKIE.save = {
-  VERSAO: 2,
+  VERSAO: 3,
   somenteLeitura: false,   // true se o save veio de um jogo mais novo: não sobrescrever
   // cada função leva o save da versão N para a N+1
   MIGRACOES: {
     1: s => ({ ...s, versao: 2, recordeCombo: s.recordeCombo || 0 }),
+    // v3: nível do Jackie. XP estimado pelo progresso; nivelVisto = 1 mostra tudo que já foi merecido
+    2: s => ({ ...s, versao: 3, xp: Math.max(0, ((s.fase || 1) - 1) * 120 + (s.recorde || 0) * 60), nivelVisto: 1, habQ: '' }),
   },
   // confere cada campo; o que estiver estranho volta ao valor padrão
   limpar(s) {
@@ -18,6 +20,9 @@ JACKIE.save = {
     const out = novoSave();
     for (const k of ['dinheiro', 'fragmentos', 'recorde', 'recordeCombo']) out[k] = lim(s[k], 0, 1e12);
     out.fase = lim(s.fase, 1, JACKIE.config.totalFases);
+    out.xp = lim(s.xp, 0, 1e9);
+    out.nivelVisto = lim(s.nivelVisto, 1, 999);
+    out.habQ = typeof s.habQ === 'string' && JACKIE.dados.habilidadesQ[s.habQ] ? s.habQ : '';
     const up = s.up && typeof s.up === 'object' ? s.up : {};
     for (const lista of Object.values(JACKIE.dados.melhorias)) {
       for (const m of lista) if (up[m.id] > 0) out.up[m.id] = lim(up[m.id], 0, m.max);
@@ -26,7 +31,7 @@ JACKIE.save = {
   },
 };
 
-const novoSave = () => ({ versao: JACKIE.save.VERSAO, dinheiro: 0, fragmentos: 0, fase: 1, recorde: 0, recordeCombo: 0, up: {} });
+const novoSave = () => ({ versao: JACKIE.save.VERSAO, dinheiro: 0, fragmentos: 0, fase: 1, recorde: 0, recordeCombo: 0, xp: 0, nivelVisto: 1, habQ: '', up: {} });
 
 function guardarBackup(bruto) {
   try { localStorage.setItem(CHAVE_BACKUP, bruto); } catch (e) {}

@@ -64,6 +64,7 @@ cv.addEventListener('contextmenu', ev => { ev.preventDefault(); if (tela === 'jo
 addEventListener('keydown', ev => {
   if (ev.key === 'F3') { ev.preventDefault(); JACKIE.fps.alternar(); }
   if (ev.code === 'Space' || ev.key === 'e' || ev.key === 'E') { ev.preventDefault(); if (tela === 'jogo') usarHabilidade(); }
+  if (ev.key === 'q' || ev.key === 'Q') { if (tela === 'jogo') usarQ(); }
   if (ev.key === 'm' || ev.key === 'M') mudo = !mudo;
   if (ev.key === 'r' || ev.key === 'R') { if (tela === 'jogo') recarregar(); }
   if (ev.key === 'Escape' || ev.key === 'p') {

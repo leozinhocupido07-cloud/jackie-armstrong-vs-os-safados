@@ -40,6 +40,7 @@ function ferir(e, dano, cat = 'normal', ponto = null, rotulo = '') {
   if (e.proj === 'caixa') { e.fora = 0.6; estilhacar(p.x, p.pe - 100 * p.esc, 14); ativarPoder(e.poder); return; }
   if (e.proj || e.clone) { e.fora = 0.6; som(700, 0.1, 'triangle', 0.06, 0.4); return; }
   J.abates++;
+  ganharXP(e.chefe ? 40 : 2);
   contarCombo(e);
   estilhacar(p.x, (p.topo + p.pe) / 2, e.chefe ? 60 : J.infinito ? 12 : 7);
   if (e.chefe) { abalar(0.6); parar(0.08); }
@@ -79,11 +80,12 @@ function atirar() {
   const alvos = J.inimigos.filter(e => !e.fora && naMira(e, s.calibre, tiro))
     .sort((a, b) => a.z - b.z).slice(0, s.perfura);
   J.efeitos.push({ tipo: 'faisca', x: tiro.x, y: tiro.y, vida: 0.12 });
+  if (J.lentidao > 0) J.efeitos.push({ tipo: 'rastro', x: tiro.x, y: tiro.y, x0: W * 0.62, y0: H - 40, vida: 0.5, total: 0.5 });   // rastro da bala no Bullet Time
   let cabecaNoTiro = false;
   for (const e of alvos) {
     let d = s.dano * (J.triplo > 0 ? 3 : 1), cat = 'normal', rotulo = '', critico = false;
     if (rndTiro() < 0.08 * nivel('conhecimento')) { d *= 3; critico = true; cat = 'critico'; rotulo = 'FORA!'; }
-    if (naCabeca(e, tiro)) {
+    if ((J.oculos > 0 && !e.proj) || naCabeca(e, tiro)) {   // Óculos Escuros: todo acerto vale cabeça
       d *= 2.2;
       if (!e.escudo) {
         if (!critico) { cat = 'cabeca'; rotulo = 'NA CABEÇA!'; } else rotulo = 'FORA NA CABEÇA!';
@@ -118,19 +120,18 @@ function atirar() {
   }
 }
 
-const DURACAO_LENTA = JACKIE.dados.habilidades.bulletTime.duracao;
-
+// Bullet Time (antes "câmera lenta"): tecla Espaço/E, barra que enche derrubando inimigos
 function usarHabilidade() {
   if (J.energia < 100 || J.lentidao > 0) return;
   J.energia = 0;
-  J.lentidao = DURACAO_LENTA;
+  J.lentidao = J.btTotal = J.s.btDur;
   somHabilidade();
   soltarPiada('Calma aí, galera. Um de cada vez... e bem devagar.');
 }
 
 function carregarHabilidade(quanto) {
   if (J.lentidao > 0 || J.energia >= 100) return;
-  J.energia = Math.min(100, J.energia + quanto);
+  J.energia = Math.min(100, J.energia + quanto * J.s.btCarga);
   if (J.energia >= 100) somPronto();
 }
 

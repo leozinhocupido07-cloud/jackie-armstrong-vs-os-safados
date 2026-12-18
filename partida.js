@@ -12,6 +12,10 @@ function stats() {
     recarga: b.recarga * Math.pow(0.85, nivel('recarga')),
     coice: (b.coice + 1.1 * nivel('dano') + 0.7 * nivel('cadencia') + 1.5 * nivel('perfura')) * (1 - 0.15 * nivel('freio')),
     espalha: (b.espalha + 1.4 * nivel('cadencia')) * (1 - 0.18 * nivel('precisao')),
+    // Bullet Time (melhorias da aba BULLET TIME)
+    btDur: JACKIE.dados.habilidades.bulletTime.duracao + nivel('bt_duracao'),
+    btCarga: 1 + 0.2 * nivel('bt_carga'),
+    btEscala: JACKIE.dados.habilidades.bulletTime.escalas[nivel('bt_parar')],
   };
 }
 
@@ -29,6 +33,9 @@ function iniciar(fase, infinito, semente = JACKIE.semente()) {
     parada: 0, marcadorT: 0, marcadorG: false, moedas: [], pendD: 0, pendF: 0, exibD: save.dinheiro, exibF: save.fragmentos,
     plinT: 0, plinTom: 0, bump: 0, pontos: 0, cabecas: 0, maiorCombo: 0, comboPerdidoT: 0,
     resSomN: 0, resDing: false, resPula: false,
+    // nível do Jackie e habilidades (conta.js, habilidades.js)
+    xpGanho: 0, btTotal: s.btDur, btAtivo: false, batida: 0,
+    qId: habEscolhida(), qRec: 0, qMax: 1, qFlash: 0, bloqueio: 0, oculos: 0, granada: null, ligacaoT: 0,
   };
   prepararOnda();
   tela = 'jogo';
@@ -80,7 +87,7 @@ function criarInimigo(chefe, fonte = rnd) {
 function atualizar(dt) {
   J.espera -= dt;
   J.lentidao -= dt;
-  const ritmo = J.lentidao > 0 ? JACKIE.dados.habilidades.bulletTime.escala : 1;
+  const ritmo = J.lentidao > 0 ? J.s.btEscala : 1;
   const atirando = mouse.baixo && !J.recarregando;
   const volta = Math.exp(-dt * (atirando ? 1.2 : 7));
   J.recuo *= volta;
@@ -94,6 +101,7 @@ function atualizar(dt) {
   J.comboTempo -= dt;
   if (J.comboTempo <= 0 && J.combo) perderCombo();
   atualizarSuco(dt);
+  atualizarHabilidades(dt);
   J.gritoTempo -= dt;
   J.tremor -= dt;
   J.furia -= dt;
@@ -130,6 +138,7 @@ function atualizar(dt) {
     const de = dt * ritmo;
     e.atingido -= dt;
     if (e.fora) { e.fora += dt; continue; }
+    if (e.atordoado > 0) { e.atordoado -= de; continue; }   // Ligação da Ex / Visualizou e Não Respondeu
     e.lento -= de;
     let k = e.lento > 0 ? 1 - 0.12 * nivel('morte') * (e.chefe ? 0.5 : 1) : 1;
     e.troca -= de;
@@ -147,13 +156,11 @@ function atualizar(dt) {
       som(90, 0.35, 'sawtooth', 0.12, 0.5);
       if (e.chefe && !e.clone) {
         // chefe rouba um beijao e recua
-        J.vida -= e.tipo.rainha ? 60 : 45;
-        perderCombo();
+        levarBeijo(e.tipo.rainha ? 60 : 45);
         e.z = 0.7; e.modo = 'parado'; e.t = 1.5;
       } else {
         e.fora = 9;
-        J.vida -= e.proj ? 10 : J.infinito ? 10 : 20;
-        perderCombo();
+        levarBeijo(e.proj ? 10 : J.infinito ? 10 : 20);
       }
     }
   }
@@ -176,6 +183,7 @@ function atualizar(dt) {
   } else if (!J.restantes && !J.chefePendente && !J.inimigos.length) {
     if (J.infinito) {
       J.onda++;
+      ganharXP(15 * J.onda);
       save.recorde = Math.max(save.recorde, J.onda);
       J.vida = Math.min(100, J.vida + 15);
       J.grito = 'ONDA ' + J.onda + '!'; J.gritoTempo = 1.2;
@@ -183,6 +191,7 @@ function atualizar(dt) {
     } else {
       const bonus = 60 + J.fase * 30;
       save.dinheiro += bonus;
+      ganharXP(60 + J.fase * 10);
       J.ganhoD += bonus;
       save.fase = Math.min(TOTAL_FASES, Math.max(save.fase, J.fase + 1));
       mouse.baixo = false;

@@ -5,7 +5,7 @@ const PODERES = {
   furia:  { nome: 'FÚRIA',    aviso: 'MUNIÇÃO INFINITA!',   cor: '#ff5cf0' },
   triplo: { nome: 'DANO x3',  aviso: 'DANO TRIPLO!',        cor: '#c04bff' },
   bomba:  { nome: 'BOMBA',    aviso: 'BOMBA DE ENERGIA!',   cor: '#8f6bff' },
-  tempo:  { nome: 'TEMPO',    aviso: 'CÂMERA LENTA PRONTA!', cor: '#dcb8ff' },
+  tempo:  { nome: 'TEMPO',    aviso: 'BULLET TIME PRONTO!', cor: '#dcb8ff' },
 };
 
 const multiplicador = () => Math.min(5, 1 + Math.floor(J.combo / 10));
