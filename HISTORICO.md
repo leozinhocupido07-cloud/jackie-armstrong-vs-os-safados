@@ -276,6 +276,14 @@ As fases 1 a 5 ficaram mais leves e os picos da Cupida e da Rainha foram suaviza
 
 **Saves.** Testados do zero, das versões 1 a 7 e apagando tudo.
 
+## 20. Dinheiro no modo infinito (18/12/2026)
+
+Pedido do dono: há muita coisa para comprar. O infinito agora dá dinheiro além dos fragmentos: por inimigo, por chefe ou elite e ao terminar cada onda, subindo com a onda. O combo não multiplica o dinheiro.
+
+Com os robôs, uma partida até a onda 9 a 12 rendeu de $3 mil a $6 mil em 5 a 9 minutos. A campanha continua pagando mais por minuto. As ondas não mudaram, e a dificuldade da campanha ficou perto da anterior (derrotas: bom 1,4, mediano 7,1, fraco 17,9).
+
+Os valores ficam em `dados/dificuldade.js`, em `dinheiroInfinito`.
+
 ---
 
 ## Arquivos do projeto

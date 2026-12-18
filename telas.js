@@ -159,7 +159,7 @@ function telaLoja() {
     const rotulo = n >= m.max ? 'MÁXIMO' : (moeda === 'dinheiro' ? `$ ${preco}` : `✦ ${preco}`);
     botao(rotulo, 880, y + (h - 46) / 2, 180, 46, () => comprar(m, moeda, preco), !trancada && n < m.max && save[moeda] >= preco);
   });
-  txt(aba === 'paranormal' ? 'Fragmentos ✦ só se ganham no Modo Infinito.' : 'Dinheiro se ganha nas 25 fases (pode repetir fase).', W / 2, 618, 18, '#bbb');
+  txt(aba === 'paranormal' ? 'Fragmentos ✦ só se ganham no Modo Infinito.' : 'Dinheiro se ganha nas 25 fases e no Modo Infinito.', W / 2, 618, 18, '#bbb');
   if (aba === 'paranormal') botao('ÁRVORE PARANORMAL (só no infinito)', 200, 510, 880, 60, () => irArvore('loja'), true, '#e58bff');
   botao('VOLTAR', W / 2 - 110, 645, 220, 48, () => tela = voltarDaLoja);
 }
@@ -180,7 +180,7 @@ function telaResultado(titulo, cor, fala) {
     ['PONTOS', J.pontos, '', '#e3c9ff'],
     J.infinito ? ['FRAGMENTOS', J.ganhoF, '+✦ ', '#c58bff'] : ['DINHEIRO', J.ganhoD, '+$', '#e3c9ff'],
     ['XP', J.xpGanho, '+', '#c58bff'],
-    ...(J.infinito ? [['CARTAS', J.cartasPegas, '', '#9dffcf']] : []),
+    ...(J.infinito ? [['DINHEIRO', J.ganhoD, '+$', '#e3c9ff']] : []),
   ], 550, 372);
   if (J.infinito) desenharBuild(520, 630, 16);
 }

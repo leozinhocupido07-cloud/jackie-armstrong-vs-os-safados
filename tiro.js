@@ -62,6 +62,9 @@ function ferir(e, dano, cat = 'normal', ponto = null, rotulo = '') {
     const f = (e.chefe ? 30 : 1) * multiplicador() * saqueDoAbate(e, p);
     J.ganhoF += f; save.fragmentos += f;
     soltarMoedas(p.x, (p.topo + p.pe) / 2, f, 'F');
+    const d = JACKIE.dados.dinheiroInfinito[e.chefe ? 'chefe' : 'abate'](J.onda);
+    J.ganhoD += d; save.dinheiro += d;
+    if (e.chefe) soltarMoedas(p.x, (p.topo + p.pe) / 2, d, 'D');   // nos comuns só o contador sobe, para não encher a tela
   } else {
     const d = (e.chefe ? 150 + J.fase * 40 : 8 + J.fase * 2);
     J.ganhoD += d; save.dinheiro += d;

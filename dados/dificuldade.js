@@ -25,6 +25,13 @@ JACKIE.dados.dificuldade = [
   { fase: 25, vida: 1.75, vel: 1.2, chefe: 1.15 },   // Rainha III
 ];
 
+// Dinheiro no MODO INFINITO (os fragmentos continuam iguais). Sobe com a onda; o combo não multiplica.
+JACKIE.dados.dinheiroInfinito = {
+  abate: onda => 3 + Math.floor(onda / 2),   // cada inimigo
+  chefe: onda => 100 + onda * 20,            // chefe ou elite
+  onda: onda => 40 + onda * 15,              // ao terminar a onda
+};
+
 JACKIE.dificuldadeDa = fase => {
   const l = JACKIE.dados.dificuldade, b = l.find(d => d.fase >= fase) || l[l.length - 1];
   const a = l[Math.max(0, l.indexOf(b) - 1)], k = a === b || b.fase <= fase ? 1 : (fase - a.fase) / (b.fase - a.fase);

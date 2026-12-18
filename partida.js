@@ -220,6 +220,10 @@ function atualizar(dt) {
         if (J.onda > save.recorde && J.onda % 5 === 0) ganharCoracoes(BAUS.ganhos.ondas5);
         save.recorde = Math.max(save.recorde, J.onda);
       }
+      const d = JACKIE.dados.dinheiroInfinito.onda(J.onda - 1);
+      J.ganhoD += d; save.dinheiro += d;
+      soltarMoedas(W / 2, 300, d, 'D');
+      texto3d(W / 2, 330, `+$ ${d}`, '#e3c9ff', 30);
       fimDaOnda(J.onda - 1);
       J.grito = 'ONDA ' + J.onda + '!'; J.gritoTempo = 1.2;
       prepararOnda();

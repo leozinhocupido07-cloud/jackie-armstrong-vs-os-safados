@@ -53,7 +53,7 @@ function desenharPartida() {
   ret(34, 52, 272 * Math.max(0, J.vida) / J.vidaMax, 16, '#b14dff');
   caixa(W - 320, 20, 300, 62, '#000a', '#a24bff');
   txt(J.infinito ? (J.desafio ? (J.desafio.valendo ? 'DESAFIO DO DIA' : 'DESAFIO (treino)') : 'MODO INFINITO') + ' · onda ' + J.onda : `FASE ${J.fase}/${TOTAL_FASES} · ${NOMES_FASE[J.fase - 1]}`, W - 170, 38, 18);
-  txt(J.infinito ? `✦ ${Math.round(J.exibF)} fragmentos` : `$ ${Math.round(J.exibD)}`, W - 170, 62, J.bump > 0 ? 22 : 18, J.infinito ? '#c58bff' : '#e3c9ff');
+  txt(J.infinito ? `✦ ${Math.round(J.exibF)}   $ ${Math.round(J.exibD)}` : `$ ${Math.round(J.exibD)}`, W - 170, 62, J.bump > 0 ? 22 : 18, J.infinito ? '#c58bff' : '#e3c9ff');
   caixa(W - 220, H - 80, 200, 60, '#000a', '#888');
   txt(J.recarregando ? 'RECARREGANDO' : `${J.municao} / ${J.s.pente}`, W - 120, H - 50, J.recarregando ? 20 : 28);
   txt(ARMAS[J.arma].curto, W - 120, H - 94, 15, ARMAS[J.arma].cor);
