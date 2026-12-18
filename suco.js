@@ -10,6 +10,24 @@ const MOEDA_ALVO = { x: W - 170, y: 62 };   // onde fica o contador no HUD
 function abalar(x) { if (J) J.tremor = Math.max(J.tremor, x); }
 function parar(seg) { J.parada = Math.max(J.parada, seg); }   // congelamento de quadro (hitstop)
 
+// Limite de efeitos na tela, para o jogo não engasgar. É o único lugar que põe algo em J.efeitos.
+// Cheio: enfeite novo não entra; número de dano novo ocupa o lugar do mais antigo. Textos e avisos sempre entram.
+const LIMITE_EFEITOS = { enfeite: 170, dano: 45, luz: 30 };
+const GRUPO_EFEITO = { estilhaco: 'enfeite', glifo: 'enfeite', faisca: 'enfeite', rastro: 'enfeite', partido: 'enfeite', dano: 'dano', raio: 'luz', explosao: 'luz' };
+
+function efeito(f) {
+  const g = f.grupo = GRUPO_EFEITO[f.tipo];
+  if (g) {
+    let n = 0, velho = -1;
+    for (let i = 0; i < J.efeitos.length; i++) if (J.efeitos[i].grupo === g) { if (velho < 0) velho = i; n++; }
+    if (n >= LIMITE_EFEITOS[g]) {
+      if (g === 'enfeite') return;
+      J.efeitos.splice(velho, 1);
+    }
+  }
+  J.efeitos.push(f);
+}
+
 const TIPOS_DANO = {
   normal:  { tam: 20, cor: '#efe2ff', borda: 3 },
   cabeca:  { tam: 30, cor: '#ff8cf5', borda: 5 },
@@ -17,15 +35,14 @@ const TIPOS_DANO = {
 };
 
 function numeroDano(x, y, dano, cat = 'normal', rotulo = '') {
-  if (J.efeitos.length > 260) return;
-  J.efeitos.push({ tipo: 'dano', x: x + (Math.random() - 0.5) * 36, y, t: String(Math.max(1, Math.round(dano))),
+  efeito({ tipo: 'dano', x: x + (Math.random() - 0.5) * 36, y, t: String(Math.max(1, Math.round(dano))),
     cat, rotulo, vida: 0.8, total: 0.8 });
 }
 
 function desenharDano(f) {
   const info = TIPOS_DANO[f.cat], idade = f.total - f.vida;
   const pop = idade < 0.1 ? 0.6 + idade * 8 : Math.max(1, 1.4 - (idade - 0.1) * 2);
-  const tam = info.tam * pop;
+  const tam = Math.round(info.tam * pop / 2) * 2;   // só tamanhos pares: cada tamanho novo de letra custa caro ao navegador
   ctx.save();
   ctx.globalAlpha = Math.min(1, f.vida / 0.25);
   ctx.font = `bold ${tam}px "Trebuchet MS", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

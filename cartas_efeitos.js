@@ -6,7 +6,7 @@ const emJogo = e => !e.fora && e.proj !== 'caixa';
 const centroDe = e => { const p = projetar(e); return { x: p.x, y: e.proj ? p.pe - 100 * p.esc : (p.topo + p.pe) / 2 }; };
 
 function tracar(a, b, cor, vida = 0.15) {
-  J.efeitos.push({ tipo: 'raio', x: a.x, y: a.y, x2: b.x, y2: b.y, vida, cor });
+  efeito({ tipo: 'raio', x: a.x, y: a.y, x2: b.x, y2: b.y, vida, cor });
 }
 
 function maisPertoDe(ponto, fora) {

@@ -103,7 +103,7 @@ Para calibrar a dificuldade foram feitas simulações automáticas (um robô jog
 - O jogo é só uma pasta: não precisa de servidor.
 - **Link para jogar (GitHub Pages):** https://leozinhocupido07-cloud.github.io/jackie-armstrong-vs-os-safados/
 - **Código no GitHub:** https://github.com/leozinhocupido07-cloud/jackie-armstrong-vs-os-safados
-- Também dá para gerar o pacote `Jackie Armstrong VS Os Safados.zip` (cerca de 3 MB). Ele não vai mais para o GitHub: é gerado só quando for distribuir.
+- Também dá para gerar o pacote `Jackie Armstrong VS Os Safados.zip` (cerca de 3 MB; só o jogo e os créditos). Ele não vai mais para o GitHub: é gerado só quando for distribuir.
 - Pelo zip, eles baixam, **extraem tudo** (não abrir de dentro do zip) e abrem o `index.html`.
 - Funciona só no computador (usa mouse e teclado). Cada pessoa tem seu próprio progresso, salvo no navegador.
 
@@ -164,8 +164,8 @@ Cinco armas além da M16. A escolha aparece antes da fase e antes do modo infini
 | Escopeta "Separação Total" | 4 | oito chumbos por tiro, empurra o alvo, forte de perto e fraca de longe |
 | Sniper "Visualizou e Não Respondeu" | 9 | atravessa todo mundo na linha, cabeça vale 4x, zoom segurando o botão direito |
 | Uzis duplas | 13 | uma em cada mão, cadência altíssima e muito espalhamento |
-| Lança-buquê | 20 | o buquê voa até a mira e explode em área; ótimo contra grupos |
-| Besta do Anticupido | 25 | a flecha prende o inimigo por 2 s (chefes 1 s, com intervalo de 4 s entre uma prisão e outra) |
+| Lança-buquê | 16 (era 20 até a Etapa 9) | o buquê voa até a mira e explode em área; ótimo contra grupos |
+| Besta do Anticupido | 20 (era 25 até a Etapa 9) | a flecha prende o inimigo por 2 s (chefes 1 s, com intervalo de 4 s entre uma prisão e outra) |
 
 - **Loja**: a aba ARMA virou ARMAS, com um botão por arma no topo. Cada arma tem cadência, recuo, precisão, pente e recarga, e as cinco novas têm uma melhoria só delas. Balas, Energia e Bullet Time valem para todas. O que já estava comprado ficou na M16.
 - **Bala perfurante** dá +10% de dano na Sniper e no Lança-buquê, que já acertam vários de uma vez.
@@ -254,6 +254,28 @@ Com todos liberados, são 40% dos comuns. As ondas das fases 1 a 3 e a onda 1 s�
 
 **Conferido.** Trocar os sons não mudou nenhum resultado do robô, na campanha e no infinito. Todos os efeitos e músicas foram gravados e medidos: nenhum mudo, nenhum estourado, nem com tudo em 100%. Se soa bem, só ouvindo.
 
+## 19. Plano 2.0, Etapa 9: equilíbrio e testes finais (18/12/2026)
+
+**Robô novo.** Começa do zero, compra na loja com o que ganhou e tenta de novo quando perde. Tem três perfis: bom, mediano e fraco (reage devagar, mira tremida).
+
+**Campanha desafiadora** (escolha do dono). Média de derrotas nas 25 fases, com as seis armas:
+
+| Perfil | Antes | Depois |
+|---|---|---|
+| Bom | 0 | 1,4 |
+| Mediano | 2,1 | 8,2 |
+| Fraco | 9,2 | 20,9 |
+
+As fases 1 a 5 ficaram mais leves e os picos da Cupida e da Rainha foram suavizados. Nenhuma fase trava. Quem tem mira fraca sofre mais com a Escopeta (38 a 59 derrotas) e menos com as Uzis (3 a 7). São robôs: servem para comparar, não para prever uma partida.
+
+**Preços e armas.** O preço das melhorias sobe 42% por nível (era 32%). As melhorias das Uzis ficaram mais caras e as das outras armas novas, mais baratas. O Lança-buquê libera no nível 16 (era 20) e a Besta no 20 (era 25). Ninguém perde nada do que já tem.
+
+**Infinito.** Continua igual, então recordes e desafio do dia valem. Comprar toda a Energia e a árvore leva de 1h30 a quase 3 horas, conforme a arma.
+
+**Desempenho.** Todos os efeitos passam pela função `efeito()` (`suco.js`), com um limite único. Textos e avisos sempre aparecem. Com 60 inimigos e as Uzis cheias de cartas, o pior quadro levou 8 ms de processador no computador do dono (o limite para 60 FPS é 16,7).
+
+**Saves.** Testados do zero, das versões 1 a 7 e apagando tudo.
+
 ---
 
 ## Arquivos do projeto
@@ -262,6 +284,7 @@ Com todos liberados, são 40% dos comuns. As ondas das fases 1 a 3 e a onda 1 s�
 |---|---|
 | `index.html` | página que carrega tudo |
 | `base.js` | espaço de nomes `JACKIE`, números aleatórios com semente, contador de FPS (tecla F3) |
+| `dados/dificuldade.js` | **dificuldade de cada fase da campanha** |
 | `dados/melhorias.js` | lista de melhorias da loja e a fórmula de preço |
 | `dados/armas.js` | valores de todas as armas e as melhorias de cada uma |
 | `dados/habilidades.js` | Bullet Time e as 6 habilidades do Q (nomes, recargas, valores) |
@@ -338,7 +361,7 @@ Com todos liberados, são 40% dos comuns. As ondas das fases 1 a 3 e a onda 1 s�
 
 - **Trocar piadas**: edite `falas.js`.
 - **Adicionar um personagem**: coloque a imagem recortada (fundo transparente) em `assets/`, registre-a na lista `SPRITES` no começo do `nucleo.js` e use o nome em `chefes.js` (`sprite`) ou em `dados/inimigos.js` (`imagem`). O passo a passo está em `PEDIDOS_DE_ARTE.md`. Só entram personagens adultos e inventados, no mesmo espírito da seção 2.
-- **Mudar dificuldade e preços**: a vida dos inimigos (`vidaBase`) está em `partida.js`; preços e melhorias estão em `dados/melhorias.js`; valores da arma em `dados/armas.js`.
+- **Mudar dificuldade e preços**: a dificuldade de cada fase está em `dados/dificuldade.js`; a vida base dos inimigos (`vidaBase`) está em `partida.js`; preços e melhorias estão em `dados/melhorias.js`; valores da arma em `dados/armas.js`.
 - **Criar uma skin**: acrescente uma linha em `dados/skins.js`. Mira nova também precisa do desenho em `skins.js`.
 - **Apagar o progresso**: botão no menu do jogo.
 

@@ -61,12 +61,11 @@ function rgbDoTiro(padrao, skin = skinEquipada('tiro')) {
 function efeitoFora(x, y, quantos) {
   const s = skinEquipada('fora');
   if (!s) { estilhacar(x, y, quantos); return; }
-  if (J.efeitos.length > 260) return;
   for (let i = 0; i < Math.min(16, quantos); i++) {
     const a = Math.random() * Math.PI * 2, v = 90 + Math.random() * 300;
-    J.efeitos.push({ tipo: 'glifo', t: s.glifos[i % s.glifos.length], x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 190, tam: 18 + Math.random() * 14, vida: 0.6 + Math.random() * 0.4 });
+    efeito({ tipo: 'glifo', t: s.glifos[i % s.glifos.length], x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 190, tam: 18 + Math.random() * 14, vida: 0.6 + Math.random() * 0.4 });
   }
-  if (s.raio) J.efeitos.push({ tipo: 'raio', x: x + 60, y: 0, x2: x, y2: y, vida: 0.2, cor: s.ganha ? '#ffcf4d' : '#b14dff' });
+  if (s.raio) efeito({ tipo: 'raio', x: x + 60, y: 0, x2: x, y2: y, vida: 0.2, cor: s.ganha ? '#ffcf4d' : '#b14dff' });
 }
 
 // ---------- mira ----------

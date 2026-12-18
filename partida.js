@@ -84,7 +84,8 @@ function pularSorteios(fonte, n) { while (n--) fonte(); }
 // fonte = de onde vêm os sorteios (por padrão o mundo; chefes usam o próprio fluxo)
 function criarInimigo(chefe, fonte = rnd) {
   const n = forca();
-  const hp = vidaBase(n) * (chefe ? chefe.vida : 1);
+  const dif = J.infinito ? null : JACKIE.dificuldadeDa(n);   // dados/dificuldade.js
+  const hp = vidaBase(n) * (chefe ? chefe.vida : 1) * (dif ? (chefe ? dif.chefe : dif.vida) : 1);
   const e = {
     chefe: !!chefe, tipo: chefe || null,
     sprite: chefe ? chefe.sprite : escolhe(fonte, ['vermelho', 'jaqueta', 'dakry', 'dakry_corvo']),
@@ -98,6 +99,7 @@ function criarInimigo(chefe, fonte = rnd) {
     lento: 0, fora: 0, atingido: 0, beijosAntes: J.levouBeijos,
     t: 2, modo: 'parado', semLevar: 0, escudo: false, invisivel: false,
   };
+  if (dif && !chefe) e.vel *= dif.vel;
   if (!chefe) sortearTipo(e);
   J.inimigos.push(e);
   return e;

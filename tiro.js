@@ -20,7 +20,7 @@ function naMira(e, folga, ponto) {
 }
 
 function texto3d(x, y, t, cor, tam = 22) {
-  J.efeitos.push({ tipo: 'texto', x, y, t, cor, tam, vida: 0.8 });
+  efeito({ tipo: 'texto', x, y, t, cor, tam, vida: 0.8 });
 }
 
 // cat: 'normal' | 'cabeca' | 'critico' (só muda o número de dano mostrado); ponto: onde mostrar o número
@@ -57,7 +57,7 @@ function ferir(e, dano, cat = 'normal', ponto = null, rotulo = '') {
     for (const o of J.inimigos) if (o.proj || o.clone) o.fora = 9;
     soltarPiada(e.tipo.nome + ' tomou um fora. Anota na lápide.');
   } else if (J.abates % 7 === 0) soltarPiada(sorteia(DURANTE));
-  J.efeitos.push({ tipo: 'partido', x: p.x, y: p.topo, vida: 1 });
+  efeito({ tipo: 'partido', x: p.x, y: p.topo, vida: 1 });
   if (J.infinito) {
     const f = (e.chefe ? 30 : 1) * multiplicador() * saqueDoAbate(e, p);
     J.ganhoF += f; save.fragmentos += f;
@@ -100,7 +100,7 @@ function energiaNoAcerto(alvos, ponto) {
   const centro = alvos[0], c = projetar(centro);
   const outros = J.inimigos.filter(e => !e.fora && !alvos.includes(e));
   if (nv('sangue') && rndTiro() < 0.3) {
-    J.efeitos.push({ tipo: 'explosao', x: ponto.x, y: ponto.y, vida: 0.25 });
+    efeito({ tipo: 'explosao', x: ponto.x, y: ponto.y, vida: 0.25 });
     for (const e of outros) {
       if (Math.abs(projetar(e).x - c.x) < 150 && Math.abs(e.z - centro.z) < 0.25) {
         ferir(e, J.s.danoTiro * 0.4 * nv('sangue'));
@@ -112,7 +112,7 @@ function energiaNoAcerto(alvos, ponto) {
       .sort((a, b) => Math.abs(a.z - centro.z) - Math.abs(b.z - centro.z))[0];
     if (perto) {
       const q = projetar(perto);
-      J.efeitos.push({ tipo: 'raio', x: c.x, y: (c.topo + c.pe) / 2, x2: q.x, y2: (q.topo + q.pe) / 2, vida: 0.15 });
+      efeito({ tipo: 'raio', x: c.x, y: (c.topo + c.pe) / 2, x2: q.x, y2: (q.topo + q.pe) / 2, vida: 0.15 });
       ferir(perto, J.s.danoTiro * 0.6 * nv('energia'));
     }
   }
@@ -144,8 +144,8 @@ function atirar() {
   for (const tiro of tiros) {
     const alvos = J.inimigos.filter(e => !e.fora && naMira(e, s.calibre, tiro))
       .sort((a, b) => a.z - b.z).slice(0, s.perfura);
-    J.efeitos.push({ tipo: 'faisca', x: tiro.x, y: tiro.y, vida: 0.12 });
-    if (J.lentidao > 0) J.efeitos.push({ tipo: 'rastro', x: tiro.x, y: tiro.y, x0: W * (J.arma === 'uzis' ? 0.5 + J.ladoTiro * 0.25 : 0.62), y0: H - 40, vida: 0.5, total: 0.5 });   // rastro da bala no Bullet Time
+    efeito({ tipo: 'faisca', x: tiro.x, y: tiro.y, vida: 0.12 });
+    if (J.lentidao > 0) efeito({ tipo: 'rastro', x: tiro.x, y: tiro.y, x0: W * (J.arma === 'uzis' ? 0.5 + J.ladoTiro * 0.25 : 0.62), y0: H - 40, vida: 0.5, total: 0.5 });   // rastro da bala no Bullet Time
     for (const e of alvos) {
       const r = calcularDano(e, s.dano * (s.queda ? Math.max(0.2, 1 - s.queda * e.z) : 1), naCabeca(e, tiro));
       const a = acertos.get(e);

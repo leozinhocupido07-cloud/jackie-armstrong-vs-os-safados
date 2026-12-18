@@ -17,7 +17,7 @@ JACKIE.dados.armas = {
     abre: 0.3, abreMax: 3.5, volta: 1.2, pentePasso: 15, flash: 0.05,
   },
   escopeta: {
-    nome: 'Escopeta "Separação Total"', curto: 'ESCOPETA', cor: '#ff9b5c', preco: 1,
+    nome: 'Escopeta "Separação Total"', curto: 'ESCOPETA', cor: '#ff9b5c', preco: 0.8,
     desc: 'Oito chumbos por tiro e um empurrão. Ótima de perto, péssima de longe.',
     dano: 16, intervalo: 0.65, pente: 7, recarga: 2.0, coice: 34, espalha: 58, calibre: 4, perfura: 1,
     abre: 0, abreMax: 1, volta: 4, pentePasso: 2, flash: 0.09,
@@ -27,7 +27,7 @@ JACKIE.dados.armas = {
     especial: { id: 'chumbo', nome: 'Mais chumbo', desc: '+1 projétil por tiro', max: 4, custo: 500 },
   },
   sniper: {
-    nome: 'Sniper "Visualizou e Não Respondeu"', curto: 'SNIPER', cor: '#7bb6ff', preco: 1.2,
+    nome: 'Sniper "Visualizou e Não Respondeu"', curto: 'SNIPER', cor: '#7bb6ff', preco: 0.8,
     desc: 'Atravessa todo mundo na linha. Cabeça vale 4x. Botão direito: zoom.',
     dano: 90, intervalo: 1.3, pente: 5, recarga: 2.8, coice: 60, espalha: 45, calibre: 4, perfura: 99,
     abre: 0.5, abreMax: 1.6, volta: 4, pentePasso: 1, flash: 0.08,
@@ -36,7 +36,7 @@ JACKIE.dados.armas = {
     especial: { id: 'luneta', nome: 'Luneta', desc: 'tiro na cabeça vale +0,5x', max: 4, custo: 500 },
   },
   uzis: {
-    nome: 'Uzis duplas', curto: 'UZIS', cor: '#ffe06b', preco: 1.3,
+    nome: 'Uzis duplas', curto: 'UZIS', cor: '#ffe06b', preco: 1.8,
     desc: 'Uma em cada mão: cadência absurda, pontaria nenhuma.',
     dano: 7.5, intervalo: 0.05, pente: 64, recarga: 1.7, coice: 3.5, espalha: 24, calibre: 6, perfura: 1,
     abre: 0.12, abreMax: 2.5, volta: 1.6, pentePasso: 20, flash: 0.04,
@@ -44,7 +44,7 @@ JACKIE.dados.armas = {
     especial: { id: 'nervoso', nome: 'Dedo nervoso', desc: '+8% de chance de tiro duplo', max: 4, custo: 500 },
   },
   lanca: {
-    nome: 'Lança-buquê', curto: 'BUQUÊ', cor: '#ff8cf5', preco: 1.5,
+    nome: 'Lança-buquê', curto: 'BUQUÊ', cor: '#ff8cf5', preco: 1,
     desc: 'O buquê voa até a mira e explode em área. Recarga lenta.',
     dano: 75, intervalo: 1.0, pente: 4, recarga: 3.2, coice: 30, espalha: 6, calibre: 0, perfura: 1,
     abre: 0.3, abreMax: 2, volta: 4, pentePasso: 1, flash: 0.09,
@@ -52,7 +52,7 @@ JACKIE.dados.armas = {
     especial: { id: 'arranjo', nome: 'Arranjo maior', desc: '+15% de raio da explosão', max: 4, custo: 500 },
   },
   besta: {
-    nome: 'Besta do Anticupido', curto: 'BESTA', cor: '#9dffcf', preco: 1.6,
+    nome: 'Besta do Anticupido', curto: 'BESTA', cor: '#9dffcf', preco: 0.9,
     desc: 'A flecha prende o inimigo no lugar por 2 s.',
     dano: 58, intervalo: 0.75, pente: 8, recarga: 2.0, coice: 15, espalha: 4, calibre: 8, perfura: 1,
     abre: 0.5, abreMax: 3, volta: 4, pentePasso: 2, flash: 0.08,

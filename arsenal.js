@@ -45,12 +45,12 @@ function distanciaDoCorpo(e, x, y) {
 
 function explodirBuque(b) {
   const raio = J.s.raio;
-  J.efeitos.push({ tipo: 'explosao', x: b.x, y: b.y, vida: 0.25, r: raio, cor: 'rgba(255,140,245,0.4)' });
+  efeito({ tipo: 'explosao', x: b.x, y: b.y, vida: 0.25, r: raio, cor: 'rgba(255,140,245,0.4)' });
   tocar('explosao_buque');
   const cores = ['#ff8cf5', '#f0a6ff', '#fff', '#c04bff', '#8f6bff'];
-  for (let i = 0; i < 30 && J.efeitos.length < 260; i++) {   // pétalas
+  for (let i = 0; i < 30; i++) {   // pétalas
     const a = Math.random() * Math.PI * 2, v = 100 + Math.random() * 340;
-    J.efeitos.push({ tipo: 'estilhaco', x: b.x, y: b.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 180, cor: cores[i % 5], vida: 0.5 + Math.random() * 0.5 });
+    efeito({ tipo: 'estilhaco', x: b.x, y: b.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 180, cor: cores[i % 5], vida: 0.5 + Math.random() * 0.5 });
   }
   abalar(0.25);
   const alvos = J.inimigos.map(e => [e, distanciaDoCorpo(e, b.x, b.y)]).filter(([e, d]) => !e.fora && d < raio).sort((a, c) => a[1] - c[1]);

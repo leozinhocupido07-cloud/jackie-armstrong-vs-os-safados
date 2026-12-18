@@ -67,12 +67,12 @@ function levarBeijo(dano) {   // devolve true se o Bloquear Contato segurou o be
 function explodirGranada(g) {
   J.granada = null;
   abalar(0.5);
-  J.efeitos.push({ tipo: 'explosao', x: g.x, y: g.y, vida: 0.25, r: 170 });
+  efeito({ tipo: 'explosao', x: g.x, y: g.y, vida: 0.25, r: 170 });
   tocar('confete');
   const cores = ['#a24bff', '#f0a6ff', '#fff', '#ffd86b', '#7b4dff', '#ff8cf5'];
-  for (let i = 0; i < 40 && J.efeitos.length < 280; i++) {
+  for (let i = 0; i < 40; i++) {
     const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 380;
-    J.efeitos.push({ tipo: 'estilhaco', x: g.x, y: g.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 200,
+    efeito({ tipo: 'estilhaco', x: g.x, y: g.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 200,
       cor: cores[i % cores.length], vida: 0.5 + Math.random() * 0.6 });
   }
   const dano = J.s.danoBala * qValor('granada');

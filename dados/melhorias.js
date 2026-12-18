@@ -29,5 +29,7 @@ JACKIE.dados.melhorias = {
   // preenchida em dados/habilidades.js
   habilidades: [],
 };
-JACKIE.dados.precoDe = (m, n) => Math.round(m.custo * Math.pow(m.cor ? 1.8 : 1.32, n) / 5) * 5;
+// quanto o preço cresce a cada nível comprado: dinheiro e Energia (fragmentos)
+JACKIE.dados.altaDePreco = { dinheiro: 1.42, energia: 1.8 };
+JACKIE.dados.precoDe = (m, n) => Math.round(m.custo * Math.pow(m.cor ? JACKIE.dados.altaDePreco.energia : JACKIE.dados.altaDePreco.dinheiro, n) / 5) * 5;
 

@@ -132,7 +132,7 @@ const CHEFES = [
 
 function fala(e, texto) {
   const p = projetar(e);
-  J.efeitos.push({ tipo: 'texto', x: p.x, y: Math.max(130, p.topo - 30), t: texto, cor: '#e9d4ff', tam: 22, vida: 1.4 });
+  efeito({ tipo: 'texto', x: p.x, y: Math.max(130, p.topo - 30), t: texto, cor: '#e9d4ff', tam: 22, vida: 1.4 });
 }
 
 function invocar(chefe, lado) {

@@ -27,10 +27,9 @@ function contarCombo(e) {
 }
 
 function estilhacar(x, y, quantos) {
-  if (J.efeitos.length > 260) return;
   for (let i = 0; i < quantos; i++) {
     const a = Math.random() * Math.PI * 2, v = 80 + Math.random() * 320;
-    J.efeitos.push({ tipo: 'estilhaco', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 150,
+    efeito({ tipo: 'estilhaco', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 150,
       cor: sorteia(['#a24bff', '#d63dff', '#f0a6ff', '#7b4dff']), vida: 0.4 + Math.random() * 0.4 });
   }
 }
@@ -54,7 +53,7 @@ function ativarPoder(tipo) {
   else if (tipo === 'tempo') J.energia = 100;
   else {
     J.tremor = 0.5;
-    J.efeitos.push({ tipo: 'explosao', x: 640, y: 380, vida: 0.25 });
+    efeito({ tipo: 'explosao', x: 640, y: 380, vida: 0.25 });
     for (const e of [...J.inimigos]) {
       if (e.fora || e.proj === 'caixa') continue;
       if (e.chefe && !e.clone) e.hp -= Math.min(e.hp - 1, e.max * 0.12);
