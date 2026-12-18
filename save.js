@@ -6,7 +6,7 @@ const CHAVE_SAVE = 'jackie-save';
 const CHAVE_BACKUP = 'jackie-save-backup';
 
 JACKIE.save = {
-  VERSAO: 4,
+  VERSAO: 5,
   somenteLeitura: false,   // true se o save veio de um jogo mais novo: não sobrescrever
   // cada função leva o save da versão N para a N+1
   MIGRACOES: {
@@ -15,6 +15,8 @@ JACKIE.save = {
     2: s => ({ ...s, versao: 3, xp: Math.max(0, ((s.fase || 1) - 1) * 120 + (s.recorde || 0) * 60), nivelVisto: 1, habQ: '' }),
     // v4: arma escolhida
     3: s => ({ ...s, versao: 4, arma: 'm16' }),
+    // v5: Árvore Paranormal
+    4: s => ({ ...s, versao: 5, arvore: {} }),
   },
   // confere cada campo; o que estiver estranho volta ao valor padrão
   limpar(s) {
@@ -26,6 +28,10 @@ JACKIE.save = {
     out.nivelVisto = lim(s.nivelVisto, 1, 999);
     out.habQ = typeof s.habQ === 'string' && JACKIE.dados.habilidadesQ[s.habQ] ? s.habQ : '';
     out.arma = typeof s.arma === 'string' && Object.hasOwn(JACKIE.dados.armas, s.arma) ? s.arma : 'm16';
+    // nó da árvore só vale se o anterior também foi comprado
+    const arv = s.arvore && typeof s.arvore === 'object' ? s.arvore : {}, nos = JACKIE.dados.arvore;
+    const vale = id => arv[id] === true && (!nos[id].pede || vale(nos[id].pede));
+    for (const id of Object.keys(nos)) if (vale(id)) out.arvore[id] = true;
     const up = s.up && typeof s.up === 'object' ? s.up : {};
     for (const lista of Object.values(JACKIE.dados.melhorias)) {
       for (const m of lista) if (up[m.id] > 0) out.up[m.id] = lim(up[m.id], 0, m.max);
@@ -34,7 +40,7 @@ JACKIE.save = {
   },
 };
 
-const novoSave = () => ({ versao: JACKIE.save.VERSAO, dinheiro: 0, fragmentos: 0, fase: 1, recorde: 0, recordeCombo: 0, xp: 0, nivelVisto: 1, habQ: '', arma: 'm16', up: {} });
+const novoSave = () => ({ versao: JACKIE.save.VERSAO, dinheiro: 0, fragmentos: 0, fase: 1, recorde: 0, recordeCombo: 0, xp: 0, nivelVisto: 1, habQ: '', arma: 'm16', arvore: {}, up: {} });
 
 function guardarBackup(bruto) {
   try { localStorage.setItem(CHAVE_BACKUP, bruto); } catch (e) {}

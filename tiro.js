@@ -35,6 +35,7 @@ function ferir(e, dano, cat = 'normal', ponto = null, rotulo = '') {
     numeroDano(ponto ? ponto.x : p.x, ponto ? ponto.y - 14 : p.topo + (p.pe - p.topo) * 0.25, dano, cat, rotulo);
     if (!e.proj) e.z = Math.min(1, e.z + (e.chefe ? 0.003 : 0.012));   // leva um tranco para trás
   }
+  if (carta('nota') && !e.chefe && !e.proj && e.hp > 0 && e.hp <= e.max * 0.08 * carta('nota')) { e.hp = 0; texto3d(p.x, p.topo - 30, 'TEXTÃO!', '#9dffcf'); }
   if (e.hp > 0) return;
   e.fora = 0.001;
   if (e.proj === 'caixa') { e.fora = 0.6; estilhacar(p.x, p.pe - 100 * p.esc, 14); ativarPoder(e.poder); return; }
@@ -52,7 +53,7 @@ function ferir(e, dano, cat = 'normal', ponto = null, rotulo = '') {
   } else if (J.abates % 7 === 0) soltarPiada(sorteia(DURANTE));
   J.efeitos.push({ tipo: 'partido', x: p.x, y: p.topo, vida: 1 });
   if (J.infinito) {
-    const f = (e.chefe ? 30 : 1) * multiplicador();
+    const f = (e.chefe ? 30 : 1) * multiplicador() * saqueDoAbate(e, p);
     J.ganhoF += f; save.fragmentos += f;
     soltarMoedas(p.x, (p.topo + p.pe) / 2, f, 'F');
   } else {
@@ -64,8 +65,8 @@ function ferir(e, dano, cat = 'normal', ponto = null, rotulo = '') {
 
 // dano de um projétil (ou explosão) em um inimigo, com Sobrecarga e tiro na cabeça
 function calcularDano(e, base, cabeca) {
-  const r = { d: base * (J.triplo > 0 ? 3 : 1), critico: false, cabeca: false };
-  if (rndTiro() < 0.08 * nivel('conhecimento')) { r.d *= 3; r.critico = true; }
+  const r = { d: base * (J.triplo > 0 ? 3 : 1) * danoDaPartida(), critico: false, cabeca: false };
+  if (rndTiro() < 0.08 * nv('conhecimento')) { r.d *= 3; r.critico = true; }
   if (cabeca || (J.oculos > 0 && !e.proj)) { r.d *= J.s.cabeca; r.cabeca = !e.escudo; }   // Óculos Escuros: todo acerto vale cabeça
   return r;
 }
@@ -78,7 +79,7 @@ function aplicarAcerto(e, r, ponto) {
     somCabeca(); J.cabecas++;
     if (r.critico) parar(0.04);
   }
-  if (nivel('morte')) e.lento = 0.5 + 0.35 * nivel('morte');
+  if (nv('morte')) e.lento = 0.5 + 0.35 * nv('morte');
   ferir(e, r.d, cat, ponto, rotulo);
   if (!e.fora && !e.escudo && !e.proj) {
     if (J.s.empurra) e.z = Math.min(1, e.z + J.s.empurra * (1 - e.z) * (e.chefe ? 0.2 : 1));
@@ -91,23 +92,24 @@ function aplicarAcerto(e, r, ponto) {
 function energiaNoAcerto(alvos, ponto) {
   const centro = alvos[0], c = projetar(centro);
   const outros = J.inimigos.filter(e => !e.fora && !alvos.includes(e));
-  if (nivel('sangue') && rndTiro() < 0.3) {
+  if (nv('sangue') && rndTiro() < 0.3) {
     J.efeitos.push({ tipo: 'explosao', x: ponto.x, y: ponto.y, vida: 0.25 });
     for (const e of outros) {
       if (Math.abs(projetar(e).x - c.x) < 150 && Math.abs(e.z - centro.z) < 0.25) {
-        ferir(e, J.s.danoTiro * 0.4 * nivel('sangue'));
+        ferir(e, J.s.danoTiro * 0.4 * nv('sangue'));
       }
     }
   }
-  if (nivel('energia') && rndTiro() < 0.25) {
+  if (nv('energia') && rndTiro() < 0.25) {
     const perto = outros.filter(e => !e.fora)
       .sort((a, b) => Math.abs(a.z - centro.z) - Math.abs(b.z - centro.z))[0];
     if (perto) {
       const q = projetar(perto);
       J.efeitos.push({ tipo: 'raio', x: c.x, y: (c.topo + c.pe) / 2, x2: q.x, y2: (q.topo + q.pe) / 2, vida: 0.15 });
-      ferir(perto, J.s.danoTiro * 0.6 * nivel('energia'));
+      ferir(perto, J.s.danoTiro * 0.6 * nv('energia'));
     }
   }
+  cartasNoAcerto(alvos, ponto);
 }
 
 function atirar() {
@@ -159,6 +161,7 @@ function usarHabilidade() {
   J.energia = 0;
   J.lentidao = J.btTotal = J.s.btDur;
   somHabilidade();
+  if (carta('pausa')) for (const e of J.inimigos) if (emJogo(e)) e.atordoado = Math.max(e.atordoado || 0, 3 * J.s.btEscala);   // o relógio do atordoamento anda devagar no Bullet Time
   soltarPiada('Calma aí, galera. Um de cada vez... e bem devagar.');
 }
 

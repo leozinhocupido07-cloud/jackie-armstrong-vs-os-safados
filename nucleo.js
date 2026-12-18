@@ -71,6 +71,11 @@ addEventListener('pointerup', botoesDoMouse);
 addEventListener('pointercancel', () => { mouse.baixo = mouse.direito = false; });
 cv.addEventListener('contextmenu', ev => { ev.preventDefault(); if (tela === 'jogo' && !J.s.zoom) recarregar(); });   // na sniper o botão direito é o zoom
 addEventListener('keydown', ev => {
+  if (tela === 'cartas') {   // 1 a 5 escolhe a carta, R sorteia outras
+    if (ev.key >= '1' && ev.key <= '5') escolherCarta(+ev.key - 1);
+    else if (ev.key === 'r' || ev.key === 'R') rerrolar();
+    return;
+  }
   if (ev.key === 'F3') { ev.preventDefault(); JACKIE.fps.alternar(); }
   if (ev.code === 'Space' || ev.key === 'e' || ev.key === 'E') { ev.preventDefault(); if (tela === 'jogo') usarHabilidade(); }
   if (ev.key === 'q' || ev.key === 'Q') { if (tela === 'jogo') usarQ(); }

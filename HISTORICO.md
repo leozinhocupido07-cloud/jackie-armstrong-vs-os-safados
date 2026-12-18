@@ -174,6 +174,28 @@ Cinco armas além da M16. A escolha aparece antes da fase e antes do modo infini
 - **Equilíbrio**: ajustado com um robô que joga as fases e o infinito com cada arma, com e sem melhorias.
 - **Desbloqueio por conquista** fica para a Etapa 6, quando as conquistas existirem.
 
+## 15. Plano 2.0, Etapa 5: modo infinito roguelike (18/12/2026)
+
+Só o modo infinito mudou; a campanha continua igual. As melhorias da loja continuam valendo no infinito (decisão do dono) e as cartas somam em cima, zerando a cada partida.
+
+- **XP da partida**: cada fora dá XP; ao subir de nível o jogo para e mostra 3 cartas. Dá para sortear outras (1 vez por partida, mais com a árvore e o bar). Clique no primeiro meio segundo é ignorado, para o tiro não escolher carta sem querer.
+- **34 cartas**: 25 normais, 4 evoluções e 5 amaldiçoadas (borda vermelha, bônus grande com um custo).
+- **Evoluções**, quando as duas cartas do par estão no máximo:
+
+| Cartas | Evolução |
+|---|---|
+| Descarga + Corrente | Tempestade Roxa |
+| Distorção + Tempo de sobra | Pausa Dramática |
+| Cupido-drone + Ricochete | Esquadrão do Desamor |
+| Corações em órbita + Casca grossa | Coração Blindado |
+
+- **Elite a cada 5 ondas**, com aura dourada; derrubar abre um baú com 1 a 3 cartas.
+- **Bar do Jackie a cada 10 ondas**: cartas, cura e sorteios pagos com gorjetas, que só valem na partida.
+- **Árvore Paranormal**: 14 nós permanentes pagos com fragmentos. Abre pelo preparo do infinito e pela aba PARANORMAL da loja.
+- **Dificuldade**: da onda 8 em diante a vida dos inimigos cresce 25% por onda (`crescimentoInfinito`, em `base.js`). Sem isso, quem tinha melhorias nunca perdia.
+- **Desempenho**: o brilho do inimigo atingido usa uma imagem pronta em vez de um filtro por quadro.
+- **Save versão 5**: guarda a árvore. Saves antigos são convertidos.
+
 ---
 
 ## Arquivos do projeto
@@ -186,6 +208,11 @@ Cinco armas além da M16. A escolha aparece antes da fase e antes do modo infini
 | `dados/armas.js` | valores de todas as armas e as melhorias de cada uma |
 | `dados/habilidades.js` | Bullet Time e as 6 habilidades do Q (nomes, recargas, valores) |
 | `dados/niveis.js` | curva de XP e tabela de recompensas do nível 2 ao 30 |
+| `dados/cartas.js` | as 34 cartas do infinito e os preços do bar |
+| `dados/arvore.js` | os 14 nós da Árvore Paranormal (efeito, preço e lugar na tela) |
+| `cartas.js` | XP da partida, sorteio e efeito das cartas, elite, baú, bar e árvore |
+| `cartas_efeitos.js` | cartas que agem sozinhas: ricochete, drone, corações, fantasma, raios |
+| `telas_infinito.js` | telas de cartas, baú, bar e árvore, e as cartas no HUD |
 | `conta.js` | XP, nível do Jackie, desbloqueios e a tela "subiu de nível" |
 | `habilidades.js` | uso e efeitos das habilidades do Q, ícones e o botão Q do HUD |
 | `dados/raridades.js` | as quatro raridades (Comum, Raro, Épico, Lendário), cores e chance nos baús |
@@ -220,6 +247,7 @@ Cinco armas além da M16. A escolha aparece antes da fase e antes do modo infini
 | Botão direito (segurar), na Sniper | zoom |
 | `Espaço` ou `E` | Bullet Time (quando a barra estiver cheia) |
 | `Q` | habilidade escolhida (libera no nível 3 do Jackie) |
+| `1` a `5` | escolher carta no modo infinito (`R` sorteia outras) |
 | `M` | ligar/desligar o som |
 | `F3` | mostrar/esconder o contador de FPS |
 | `Esc` | pausar |

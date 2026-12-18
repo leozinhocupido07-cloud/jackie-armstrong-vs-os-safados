@@ -1,6 +1,20 @@
 'use strict';
 
 // Desenho dos inimigos e chefes.
+// versão clara da imagem (inimigo levando tiro), feita uma vez só: ctx.filter a cada quadro é muito pesado
+const CLAROS = {};
+function spriteClaro(id, i, larg, alt) {
+  if (!CLAROS[id]) {
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(larg * 2); c.height = alt * 2;
+    const g = c.getContext('2d');
+    g.filter = 'brightness(2.2)';
+    g.drawImage(i, 0, 0, c.width, c.height);
+    CLAROS[id] = c;
+  }
+  return CLAROS[id];
+}
+
 // personagem com imagem: balança e inclina enquanto anda
 function desenharSprite(e) {
   const i = SPRITES[e.sprite];
@@ -10,8 +24,7 @@ function desenharSprite(e) {
   const alt = 240, larg = i.naturalWidth * alt / i.naturalHeight;
   ctx.save();
   ctx.rotate(Math.sin(e.fase * 0.5) * 0.03);
-  if (e.atingido > 0) ctx.filter = 'brightness(2.2)';
-  ctx.drawImage(i, -larg / 2, -alt - Math.abs(Math.sin(e.fase)) * 4, larg, alt);
+  ctx.drawImage(e.atingido > 0 ? spriteClaro(e.sprite, i, larg, alt) : i, -larg / 2, -alt - Math.abs(Math.sin(e.fase)) * 4, larg, alt);
   ctx.restore();
   if (e.fora) { circulo(-8, -160, 4, '#6cc4ff'); circulo(8, -160, 4, '#6cc4ff'); }
 }
@@ -34,6 +47,11 @@ function desenharInimigo(e) {
     }
     ctx.globalAlpha = 1;
     return;
+  }
+  if (e.chefe && e.tipo.elite && !e.fora && !e.invisivel) {   // aura dourada do elite
+    const pulsa = 1 + Math.sin(relogio / 180) * 0.06;
+    ctx.fillStyle = 'rgba(255,207,77,0.16)'; ctx.strokeStyle = 'rgba(255,207,77,0.6)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(p.x, (p.topo + p.pe) / 2, 85 * p.esc * pulsa, (p.pe - p.topo) * 0.56 * pulsa, 0, 0, 7); ctx.fill(); ctx.stroke();
   }
   ctx.save();
   ctx.translate(p.x, p.pe);

@@ -4,7 +4,10 @@
 // É o primeiro script carregado.
 
 const JACKIE = {
-  config: { totalFases: 25 },
+  config: {
+    totalFases: 25,
+    crescimentoInfinito: 1.25,   // a partir da onda 8, a vida dos inimigos do infinito é multiplicada por isto a cada onda
+  },
   dados: {},   // listas editáveis: dados/*.js
 };
 

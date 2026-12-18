@@ -27,13 +27,14 @@ function desenharPartida() {
       ctx.beginPath(); ctx.moveTo(f.x0, f.y0); ctx.lineTo(f.x, f.y); ctx.stroke();
     }
     else if (f.tipo === 'raio') {
-      ctx.strokeStyle = '#c58bff'; ctx.lineWidth = 4;
+      ctx.strokeStyle = f.cor || '#c58bff'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(f.x, f.y);
       for (let i = 1; i < 6; i++) ctx.lineTo(f.x + (f.x2 - f.x) * i / 6 + (Math.random() - 0.5) * 30, f.y + (f.y2 - f.y) * i / 6 + (Math.random() - 0.5) * 30);
       ctx.lineTo(f.x2, f.y2); ctx.stroke();
     }
   }
   ctx.restore();
+  desenharCartasAtivas();
   desenharMoedas();
   if (J.lentidao > 0) {   // Bullet Time: tela roxa com vinheta
     ret(0, 0, W, H, 'rgba(110,60,220,0.22)');
@@ -48,7 +49,7 @@ function desenharPartida() {
   caixa(20, 20, 300, 62, '#000a', '#b14dff');
   txt('BARRA DE SOLTEIRO', 34, 38, 16, '#dcb8ff', 'left');
   ret(34, 52, 272, 16, '#333');
-  ret(34, 52, 272 * Math.max(0, J.vida) / 100, 16, '#b14dff');
+  ret(34, 52, 272 * Math.max(0, J.vida) / J.vidaMax, 16, '#b14dff');
   caixa(W - 320, 20, 300, 62, '#000a', '#a24bff');
   txt(J.infinito ? 'MODO INFINITO · onda ' + J.onda : `FASE ${J.fase}/${TOTAL_FASES} · ${NOMES_FASE[J.fase - 1]}`, W - 170, 38, 18);
   txt(J.infinito ? `✦ ${Math.round(J.exibF)} fragmentos` : `$ ${Math.round(J.exibD)}`, W - 170, 62, J.bump > 0 ? 22 : 18, J.infinito ? '#c58bff' : '#e3c9ff');
@@ -56,6 +57,7 @@ function desenharPartida() {
   txt(J.recarregando ? 'RECARREGANDO' : `${J.municao} / ${J.s.pente}`, W - 120, H - 50, J.recarregando ? 20 : 28);
   txt(ARMAS[J.arma].curto, W - 120, H - 94, 15, ARMAS[J.arma].cor);
   txt((J.s.zoom ? 'direito: zoom · ' : '') + 'clique: atirar · Espaço: Bullet Time · Q: habilidade · R: recarregar · M: som · Esc: pausar', 20, H - 22, 15, '#aaa', 'left', 'normal');
+  desenharHudCartas();
   desenharSlotQ();
   desenharLigacao();
   if (J.aviso > 0) {

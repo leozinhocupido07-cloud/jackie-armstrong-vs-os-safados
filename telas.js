@@ -72,7 +72,8 @@ function telaPreparo() {
   seletorArma(307, 220);
   seletorHabilidade(307, 345);
   botao('COMEÇAR', W / 2 - 160, 475, 320, 64, () => iniciar(1, true));
-  botao('VOLTAR', W / 2 - 160, 553, 320, 52, () => tela = 'menu');
+  botao('ÁRVORE PARANORMAL', W / 2 - 160, 549, 320, 52, () => irArvore('preparo'), true, '#e58bff');
+  botao('VOLTAR', W / 2 - 160, 611, 320, 48, () => tela = 'menu');
 }
 
 function telaFases() {
@@ -148,6 +149,7 @@ function telaLoja() {
     botao(rotulo, 880, y + (h - 46) / 2, 180, 46, () => comprar(m, moeda, preco), !trancada && n < m.max && save[moeda] >= preco);
   });
   txt(aba === 'paranormal' ? 'Fragmentos ✦ só se ganham no Modo Infinito.' : 'Dinheiro se ganha nas 25 fases (pode repetir fase).', W / 2, 618, 18, '#bbb');
+  if (aba === 'paranormal') botao('ÁRVORE PARANORMAL (só no infinito)', 200, 510, 880, 60, () => irArvore('loja'), true, '#e58bff');
   botao('VOLTAR', W / 2 - 110, 645, 220, 48, () => tela = voltarDaLoja);
 }
 
@@ -166,7 +168,9 @@ function telaResultado(titulo, cor, fala) {
     ['PONTOS', J.pontos, '', '#e3c9ff'],
     J.infinito ? ['FRAGMENTOS', J.ganhoF, '+✦ ', '#c58bff'] : ['DINHEIRO', J.ganhoD, '+$', '#e3c9ff'],
     ['XP', J.xpGanho, '+', '#c58bff'],
+    ...(J.infinito ? [['CARTAS', J.cartasPegas, '', '#9dffcf']] : []),
   ], 550, 372);
+  if (J.infinito) desenharBuild(520, 630, 16);
 }
 
 function telaVitoria() {

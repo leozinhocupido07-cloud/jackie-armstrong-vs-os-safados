@@ -53,6 +53,14 @@ const DURANTE = [
   'Calibre 5,56: o único número que eu passo.',
 ];
 
+const BAR = [
+  'O de sempre: uma dose de solidão, sem gelo.',
+  'Bebo pra esquecer. Aí esqueço por que eu bebia e começo de novo.',
+  'Meu terapeuta atende aqui. Ele é o barman.',
+  'Fiado só para quem já casou. Esse já sofreu o bastante.',
+  'Aqui ninguém pergunta do meu passado. Nem do meu cartão.',
+];
+
 const VITORIAS = [
   'Sobrevivi solteiro. Minha mãe vai chorar mais com isso que com o meu enterro.',
   'Mais uma noite sozinho. Do jeitinho que a depressão gosta.',

@@ -4,7 +4,7 @@
 // Os dados (nomes, recargas, valores) ficam em dados/habilidades.js.
 const HQ = JACKIE.dados.habilidadesQ;
 const qValor = id => HQ[id].base + HQ[id].passo * nivel('hab_' + id);
-const qRecarga = id => HQ[id].recarga * Math.pow(0.85, nivel('hab_' + id));
+const qRecarga = id => HQ[id].recarga * Math.pow(0.85, nivel('hab_' + id)) * Math.pow(0.8, carta('dedoQ'));
 const SLOT_Q = { x: W - 270, y: H - 50, r: 30 };
 
 function usarQ() {
@@ -50,6 +50,12 @@ function levarBeijo(dano) {   // devolve true se o Bloquear Contato segurou o be
     J.bloqueio--;
     texto3d(W / 2, 430, 'BLOQUEADO!', '#b9a2ff', 34);
     som(500, 0.12, 'triangle', 0.1, 0.5);
+    return true;
+  }
+  if (carta('blindado') && J.blindT <= 0) {
+    J.blindT = 12;
+    texto3d(W / 2, 430, 'CORAÇÃO BLINDADO!', '#ffcf4d', 34);
+    som(700, 0.2, 'triangle', 0.1, 0.6);
     return true;
   }
   J.vida -= dano;
