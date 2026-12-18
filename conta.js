@@ -33,7 +33,7 @@ function habEscolhida() {
   return Object.keys(JACKIE.dados.habilidadesQ).find(habDesbloqueada) || '';
 }
 
-// recompensa já funciona no jogo? (armas e baús chegam nas próximas etapas)
+// recompensa já funciona no jogo? (o que ainda não existe aparece como "em breve")
 function recompensaExiste(r) {
   if (r.tipo === 'arma') return !!(JACKIE.dados.armas && JACKIE.dados.armas[r.id]);
   if (r.tipo === 'bau') return !!JACKIE.dados.baus;
@@ -60,10 +60,13 @@ function seguirOuNivel(acao) {
   for (const r of lista) {   // bônus em dinheiro/fragmentos são entregues aqui, uma vez só
     if (r.tipo === 'dinheiro') save.dinheiro += r.valor;
     if (r.tipo === 'fragmentos') save.fragmentos += r.valor;
+    if (r.tipo === 'bau') { if (r.id === 'lendario') save.bausLendarios++; else save.baus++; }
   }
+  const coracoes = JACKIE.dados.baus.ganhos.nivel * (nivel - save.nivelVisto);
+  save.coracoes += coracoes;
   save.nivelVisto = nivel;
   gravar();
-  nivelTela = { nivel, lista, pagina: 0 };
+  nivelTela = { nivel, lista, pagina: 0, coracoes };
   aposNivel = acao;
   tela = 'nivelUp';
   somNivel();
@@ -77,6 +80,7 @@ function telaNivelUp() {
   ret(0, 0, W, H, '#000a');
   txt('SUBIU DE NÍVEL!', W / 2, 80, 46, '#f0a6ff');
   txt('NÍVEL ' + nivelTela.nivel, W / 2, 150, 72, '#fff');
+  txt(`+${nivelTela.coracoes} 💔 Corações Partidos`, W / 2, 196, 18, '#ff9bc8');
   const total = nivelTela.lista.length, paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
   const itens = nivelTela.lista.slice(nivelTela.pagina * POR_PAGINA, (nivelTela.pagina + 1) * POR_PAGINA);
   if (!total) txt('Continue jogando para desbloquear mais coisas!', W / 2, 330, 24, '#dcb8ff', 'center', 'normal');

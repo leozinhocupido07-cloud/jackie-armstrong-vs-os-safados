@@ -13,7 +13,7 @@ const multiplicador = () => Math.min(5, 1 + Math.floor(J.combo / 10));
 function contarCombo(e) {
   J.combo++;
   J.comboTempo = 2.6;
-  save.recordeCombo = Math.max(save.recordeCombo || 0, J.combo);
+  if (!J.desafio) save.recordeCombo = Math.max(save.recordeCombo || 0, J.combo);
   J.maiorCombo = Math.max(J.maiorCombo, J.combo);
   J.pontos += (e.chefe ? 10 : 1) * 10 * multiplicador();   // campanha e infinito: só pontos, sem dinheiro extra
   somAbate(J.combo);
@@ -44,6 +44,7 @@ function soltarCaixa() {
 }
 
 function ativarPoder(tipo) {
+  if (tipo === 'tempo' && regra('semBT')) tipo = 'triplo';   // regra do dia sem Bullet Time
   const p = PODERES[tipo];
   J.grito = p.aviso;
   J.gritoTempo = 1.3;

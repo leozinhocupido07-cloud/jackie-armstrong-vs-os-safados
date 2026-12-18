@@ -30,8 +30,10 @@ function stats(id) {
   };
 }
 
-function iniciar(fase, infinito, semente = JACKIE.semente()) {
-  const arma = armaEscolhida(), s = stats(arma);
+// desafio = { data, regra, arma, q, valendo } no desafio diário (desafio.js)
+function iniciar(fase, infinito, semente = JACKIE.semente(), desafio = null) {
+  semMelhorias = !!desafio;
+  const arma = desafio ? desafio.arma : armaEscolhida(), s = stats(arma);
   J = {
     fase, infinito, onda: 1, arma, s, semente, tempo: 0,
     // três fluxos de sorteio (ver base.js): mundo (ondas e inimigos), extras (caixas de poder) e tiro
@@ -46,10 +48,11 @@ function iniciar(fase, infinito, semente = JACKIE.semente()) {
     resSomN: 0, resDing: false, resPula: false,
     // nível do Jackie e habilidades (conta.js, habilidades.js)
     xpGanho: 0, btTotal: s.btDur, btAtivo: false, batida: 0,
-    qId: habEscolhida(), qRec: 0, qMax: 1, qFlash: 0, bloqueio: 0, oculos: 0, granada: null, ligacaoT: 0,
+    qId: desafio ? desafio.q : habEscolhida(), qRec: 0, qMax: 1, qFlash: 0, bloqueio: 0, oculos: 0, granada: null, ligacaoT: 0,
     // armas (arsenal.js)
     zoom: 0, ladoTiro: 1, buques: [],
     // cartas do infinito (cartas.js, cartas_efeitos.js)
+    desafio, ganhoC: 0, levouBeijos: 0, confere: 0,
     vidaMax: 100, cartas: {}, cartasPegas: 0, xpRun: 0, nivelRun: 1, pendentes: 0, fila: [], painel: null, rerrolagens: 0, gorjetas: 0, usouChance: false,
     droneT: 0, coracoes: 0, coracaoT: 0, blindT: 0, fantasmaT: 0, fantasmaV: 0, raioT: 0,
   };
@@ -69,7 +72,7 @@ function prepararOnda() {
   J.restantes = J.infinito ? 18 + n * 5 : Math.min(50, 12 + n * 2);
   J.aviso = 2;
   // todo nivel tem chefe; ele entra na metade da onda
-  J.chefePendente = J.infinito ? (n % 5 === 0 ? chefeElite(n) : n % 3 === 0 ? chefeDaFase(1 + Math.floor(rnd() * Math.min(TOTAL_FASES, n * 2))) : null) : chefeDaFase(n);
+  J.chefePendente = J.infinito ? (n % (regra('elites') ? 3 : 5) === 0 ? chefeElite(n) : n % 3 === 0 ? chefeDaFase(1 + Math.floor(rnd() * Math.min(TOTAL_FASES, n * 2))) : null) : chefeDaFase(n);
   J.metade = Math.floor(J.restantes / 2);
 }
 
@@ -94,7 +97,7 @@ function criarInimigo(chefe, fonte = rnd) {
     presente: escolhe(fonte, ['anel', 'flor', 'coracao']),
     fase: fonte() * 6,
     r: JACKIE.rng(Math.floor(fonte() * 4294967296)),   // sorteio próprio deste inimigo
-    lento: 0, fora: 0, atingido: 0,
+    lento: 0, fora: 0, atingido: 0, beijosAntes: J.levouBeijos,
     t: 2, modo: 'parado', semLevar: 0, escudo: false, invisivel: false,
   };
   J.inimigos.push(e);
@@ -172,6 +175,7 @@ function atualizar(dt) {
     if (Math.abs(e.x) > 0.95) { e.x = Math.sign(e.x) * 0.95; e.vx *= -1; }
     if (e.chefe && !e.clone) k *= e.tipo.agir(e, de);
     if (carta('rancor') && !e.proj) k *= 1.2;
+    if (regra('rapidos') && !e.proj) k *= 1.25;
     e.z -= e.vel * de * k;
     if (e.z <= 0 && e.proj === 'caixa') e.fora = 9;
     else if (e.z <= 0) {
@@ -192,12 +196,14 @@ function atualizar(dt) {
     f.vida -= dt;
     if (f.tipo === 'texto' || f.tipo === 'partido') f.y -= 50 * dt;
     else if (f.tipo === 'dano') f.y -= 70 * dt;
-    else if (f.tipo === 'estilhaco') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 700 * dt; }
+    else if (f.tipo === 'estilhaco' || f.tipo === 'glifo') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 700 * dt; }
   }
   J.efeitos = J.efeitos.filter(f => f.vida > 0);
 
   if (J.vida <= 0 && !segundaChance()) {
-    if (J.infinito) save.recorde = Math.max(save.recorde, J.onda);
+    if (J.desafio) terminarDesafio();
+    else if (J.infinito) save.recorde = Math.max(save.recorde, J.onda);
+    verificarConquistas();
     gravar();
     mouse.baixo = false;
     J.frase = sorteia(DERROTAS);
@@ -207,7 +213,10 @@ function atualizar(dt) {
     if (J.infinito) {
       J.onda++;
       ganharXP(15 * J.onda);
-      save.recorde = Math.max(save.recorde, J.onda);
+      if (!J.desafio) {
+        if (J.onda > save.recorde && J.onda % 5 === 0) ganharCoracoes(BAUS.ganhos.ondas5);
+        save.recorde = Math.max(save.recorde, J.onda);
+      }
       fimDaOnda(J.onda - 1);
       J.grito = 'ONDA ' + J.onda + '!'; J.gritoTempo = 1.2;
       prepararOnda();
@@ -216,7 +225,11 @@ function atualizar(dt) {
       save.dinheiro += bonus;
       ganharXP(60 + J.fase * 10);
       J.ganhoD += bonus;
+      const ultima = J.fase === TOTAL_FASES;
+      if (ultima ? !save.est.zerou : J.fase === save.fase) ganharCoracoes(BAUS.ganhos.fase);   // só na primeira vez
+      if (ultima) { save.est.zerou = 1; save.zerouCom[J.arma] = true; }
       save.fase = Math.min(TOTAL_FASES, Math.max(save.fase, J.fase + 1));
+      verificarConquistas();
       mouse.baixo = false;
       J.frase = sorteia(VITORIAS);
       somVitoria();
@@ -224,5 +237,7 @@ function atualizar(dt) {
     }
     gravar();
   }
+  J.confere += dt;
+  if (J.confere > 0.5 && tela === 'jogo') { J.confere = 0; verificarConquistas(); }
   if (J.infinito && tela === 'jogo' && (J.pendentes || J.fila.length)) proximaTela();
 }

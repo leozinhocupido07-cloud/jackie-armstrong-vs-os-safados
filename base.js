@@ -26,6 +26,9 @@ JACKIE.rng = function (semente) {
 // semente nova e aleatória (partida normal). No desafio diário (Etapa 6) a semente vem da data.
 JACKIE.semente = () => (Math.random() * 4294967296) >>> 0;
 
+// relógio do computador (o desafio diário usa a data local)
+JACKIE.agora = () => new Date();
+
 // Contador de FPS: tecla F3 liga e desliga.
 JACKIE.fps = {
   ligado: false,

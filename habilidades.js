@@ -59,6 +59,7 @@ function levarBeijo(dano) {   // devolve true se o Bloquear Contato segurou o be
     return true;
   }
   J.vida -= dano;
+  J.levouBeijos++;
   perderCombo();
   return false;
 }

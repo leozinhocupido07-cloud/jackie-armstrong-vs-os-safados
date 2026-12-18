@@ -154,11 +154,11 @@ function telaArvore() {
   ctx.beginPath(); ctx.moveTo(590, 622); ctx.quadraticCurveTo(620, 590, 618, 545); ctx.lineTo(662, 545); ctx.quadraticCurveTo(660, 590, 690, 622); ctx.fill();
   for (const [id, n] of Object.entries(ARVORE)) {
     const de = n.pede ? ARVORE[n.pede] : { x: W / 2, y: 552 };
-    galho(de.x, de.y, n.x, n.y, arv(id), n.pede ? 7 : 11);
+    galho(de.x, de.y, n.x, n.y, temNo(id), n.pede ? 7 : 11);
   }
   let foco = null;
   for (const [id, n] of Object.entries(ARVORE)) {
-    const tem = arv(id), livre = noLiberado(id), da = !tem && livre && save.fragmentos >= n.preco, r = 33;
+    const tem = temNo(id), livre = noLiberado(id), da = !tem && livre && save.fragmentos >= n.preco, r = 33;
     const sobre = Math.hypot(mouse.x - n.x, mouse.y - n.y) < r + 4;
     if (sobre) foco = id;
     ctx.save();
@@ -178,7 +178,7 @@ function telaArvore() {
   if (foco) {
     const n = ARVORE[foco];
     txt(n.nome, 82, 650, 20, '#e58bff', 'left');
-    txt(n.desc + (arv(foco) ? '' : noLiberado(foco) ? ` · custa ✦ ${n.preco}` : ` · precisa de "${ARVORE[n.pede].nome}" antes`), 82, 677, 16, '#ddd', 'left', 'normal');
+    txt(n.desc + (temNo(foco) ? '' : noLiberado(foco) ? ` · custa ✦ ${n.preco}` : ` · precisa de "${ARVORE[n.pede].nome}" antes`), 82, 677, 16, '#ddd', 'left', 'normal');
   } else txt('Passe o mouse em um nó para ver o que ele faz. Clique para comprar.', 82, 663, 17, '#bbb', 'left', 'normal');
   botao('VOLTAR', 985, 637, 235, 52, () => tela = voltarDaArvore);
 }

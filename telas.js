@@ -47,20 +47,29 @@ function telaMenu() {
   txt(TITULO, 360, 100, 62);
   txt(SUBTITULO, 360, 162, 48, '#c58bff');
   txt('atire para não casar', 360, 208, 22, '#dcb8ff');
-  botao(save.fase > 1 ? `CONTINUAR (fase ${save.fase})` : 'INICIAR', 200, 260, 320, 60, () => briefing(save.fase));
-  botao('ESCOLHER FASE', 200, 335, 320, 60, () => tela = 'fases');
-  botao('MODO INFINITO', 200, 410, 320, 60, () => tela = 'preparo');
-  botao('MELHORIAS', 200, 485, 320, 60, () => irLoja('menu'));
-  botao('APAGAR PROGRESSO', 200, 560, 320, 44, () => {
-    if (confirm('Apagar todo o progresso?')) { save = novoSave(); gravar(); }
+  verificarConquistas();
+  botao(save.fase > 1 ? `CONTINUAR (fase ${save.fase})` : 'INICIAR', 100, 245, 520, 58, () => briefing(save.fase));
+  botao('ESCOLHER FASE', 100, 313, 255, 54, () => tela = 'fases');
+  botao('MODO INFINITO', 365, 313, 255, 54, () => tela = 'preparo');
+  botao('DESAFIO DO DIA', 100, 377, 255, 54, () => tela = 'desafio', true, '#3fa57a');
+  botao('MELHORIAS', 365, 377, 255, 54, () => irLoja('menu'));
+  botao('BAÚS DE SKIN', 100, 441, 255, 54, () => tela = 'baus', true, '#e06fb8');
+  botao('ÁLBUM DE FORAS', 365, 441, 255, 54, () => tela = 'album', true, '#e06fb8');
+  botao('CONQUISTAS', 100, 505, 255, 54, () => tela = 'conquistas', true, '#c9a13a');
+  botao('APAGAR TUDO', 365, 505, 255, 54, () => {
+    if (confirm('Apagar todo o progresso? Melhorias, skins e conquistas somem.')) { save = novoSave(); gravar(); }
   }, true, '#5a2a7a');
+  const selo = (x, y, t) => { circulo(x, y, 14, '#ff3b7a'); txt(t, x, y + 1, 14, '#fff'); };
+  if (desafioValendo()) selo(351, 381, '!');
+  if (bausParaAbrir()) selo(351, 445, Math.min(99, bausParaAbrir()));
   // nível do Jackie
   const n = nivelJackie(), base = NIVEIS.xpTotal(n), falta = NIVEIS.xpTotal(n + 1) - base, tem = save.xp - base;
-  txt(`JACKIE · NÍVEL ${n}`, 200, 630, 18, '#e3c9ff', 'left');
-  txt(`${tem} / ${falta} XP`, 520, 630, 14, '#aaa', 'right', 'normal');
-  ret(200, 642, 320, 12, '#333');
-  ret(200, 642, 320 * Math.min(1, tem / falta), 12, '#b14dff');
-  txt(`$ ${save.dinheiro}   ✦ ${save.fragmentos}   recorde: onda ${save.recorde} · combo ${save.recordeCombo || 0}`, 360, 682, 18, '#ddd');
+  txt(`JACKIE · NÍVEL ${n}`, 200, 600, 18, '#e3c9ff', 'left');
+  txt(`${tem} / ${falta} XP`, 520, 600, 14, '#aaa', 'right', 'normal');
+  ret(200, 612, 320, 12, '#333');
+  ret(200, 612, 320 * Math.min(1, tem / falta), 12, '#b14dff');
+  txt(`$ ${save.dinheiro}   ✦ ${save.fragmentos}   💔 ${save.coracoes}`, 360, 650, 20, '#ddd');
+  txt(`recorde: onda ${save.recorde} · combo ${save.recordeCombo || 0}`, 360, 680, 16, '#aaa', 'center', 'normal');
 }
 
 function telaPreparo() {
@@ -108,7 +117,7 @@ function telaFala() {
 function comprar(m, moeda, preco) {
   if (save[moeda] < preco) return;
   save[moeda] -= preco;
-  save.up[m.id] = nivel(m.id) + 1;
+  save.up[m.id] = nivelComprado(m.id) + 1;
   som(500, 0.2, 'triangle', 0.1, 2);
   gravar();
 }
@@ -137,7 +146,7 @@ function telaLoja() {
   const lista = armas ? JACKIE.dados.melhoriasDaArma(qual) : MELHORIAS[aba];
   const topo = armas ? 234 : 178, h = armas ? 54 : lista.length > 5 ? 58 : 72, passo = h + 8;
   lista.forEach((m, i) => {
-    const y = topo + i * passo, n = nivel(m.id), preco = precoDe(m, n);
+    const y = topo + i * passo, n = nivelComprado(m.id), preco = precoDe(m, n);
     const trancada = semArma || (m.hab && !habDesbloqueada(m.hab));
     caixa(200, y, 880, h, '#150d24ee', trancada ? '#333' : (m.cor || '#555'));
     if (m.hab) desenharIcone(m.hab, 232, y + h / 2, 15, trancada ? '#4a3d60' : m.cor);
@@ -157,6 +166,7 @@ function telaResultado(titulo, cor, fala) {
   fundo();
   arte(ART.bracos, 280, 150, 570);
   txt(titulo, 850, 150, 46, cor);
+  if (J.ganhoC) txt(`+${J.ganhoC} 💔 Corações Partidos`, 850, 195, 20, '#ff9bc8');
   caixa(520, 220, 660, 130, '#000c', '#a24bff');
   quebrar(fala, 550, 265, 600, 26, '#fff');
   if (J.resIni === undefined) J.resIni = relogio;
@@ -181,9 +191,10 @@ function telaVitoria() {
 }
 
 function telaDerrota() {
-  telaResultado('VOCÊ CASOU!', '#b14dff', J.frase);
-  botao('TENTAR DE NOVO', 520, 490, 320, 64, () => seguirOuNivel(() => iniciar(J.fase, J.infinito)));
-  botao('MELHORIAS', 860, 490, 320, 64, () => irLoja('derrota'));
+  telaResultado(J.desafio ? (J.desafio.valendo ? 'DESAFIO CONCLUÍDO!' : 'FIM DO TREINO') : 'VOCÊ CASOU!', J.desafio ? '#9dffcf' : '#b14dff', J.frase);
+  botao(J.desafio ? 'JOGAR TREINO' : 'TENTAR DE NOVO', 520, 490, 320, 64, () => seguirOuNivel(() => J.desafio ? iniciarDesafio() : iniciar(J.fase, J.infinito)));
+  if (J.desafio) botao(rotuloCopiar(), 860, 490, 320, 64, () => copiar(textoResultado(resultadoDaPartida())), true, '#3fa57a');
+  else botao('MELHORIAS', 860, 490, 320, 64, () => irLoja('derrota'));
   botao('MENU', 520, 570, 660, 48, () => seguirOuNivel(() => { tela = 'menu'; }));
 }
 
@@ -199,7 +210,7 @@ function telaPausa() {
   txt('PAUSADO', W / 2, 220, 54);
   botao('CONTINUAR', W / 2 - 160, 300, 320, 60, () => tela = 'jogo');
   botao(mudo ? 'LIGAR SOM' : 'DESLIGAR SOM', W / 2 - 160, 380, 320, 60, () => mudo = !mudo);
-  botao('SAIR PARA O MENU', W / 2 - 160, 460, 320, 60, () => { gravar(); tela = 'menu'; });
+  botao('SAIR PARA O MENU', W / 2 - 160, 460, 320, 60, () => { if (J.desafio) terminarDesafio(); gravar(); tela = 'menu'; });
 }
 
 const TELAS = {

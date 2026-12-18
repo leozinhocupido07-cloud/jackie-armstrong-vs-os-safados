@@ -98,6 +98,7 @@ function quadro(agora) {
   }
   botoes = [];
   TELAS[tela]();
+  desenharAvisos();
   if (JACKIE.fps.ligado) { ret(W - 96, H - 30, 90, 24, '#000a'); txt(`${JACKIE.fps.valor} FPS`, W - 51, H - 18, 15, '#9fffb0'); }
   cv.style.cursor = tela === 'jogo' ? 'none' : 'default';
   requestAnimationFrame(quadro);

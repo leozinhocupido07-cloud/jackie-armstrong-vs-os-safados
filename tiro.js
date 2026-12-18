@@ -41,9 +41,15 @@ function ferir(e, dano, cat = 'normal', ponto = null, rotulo = '') {
   if (e.proj === 'caixa') { e.fora = 0.6; estilhacar(p.x, p.pe - 100 * p.esc, 14); ativarPoder(e.poder); return; }
   if (e.proj || e.clone) { e.fora = 0.6; som(700, 0.1, 'triangle', 0.06, 0.4); return; }
   J.abates++;
+  save.est.foras++;
+  if (e.chefe) {
+    save.est.chefes++;
+    if (e.beijosAntes === J.levouBeijos) save.est.limpos++;   // ninguém encostou desde que o chefe entrou
+    if (e.tipo.elite) save.est.elites++;
+  }
   ganharXP(e.chefe ? 40 : 2);
   contarCombo(e);
-  estilhacar(p.x, (p.topo + p.pe) / 2, e.chefe ? 60 : J.infinito ? 12 : 7);
+  efeitoFora(p.x, (p.topo + p.pe) / 2, e.chefe ? 60 : J.infinito ? 12 : 7);
   if (e.chefe) { abalar(0.6); parar(0.08); }
   carregarHabilidade(e.chefe ? JACKIE.dados.habilidades.bulletTime.cargaChefe : JACKIE.dados.habilidades.bulletTime.cargaAbate);
   if (e.chefe) {
@@ -68,6 +74,7 @@ function calcularDano(e, base, cabeca) {
   const r = { d: base * (J.triplo > 0 ? 3 : 1) * danoDaPartida(), critico: false, cabeca: false };
   if (rndTiro() < 0.08 * nv('conhecimento')) { r.d *= 3; r.critico = true; }
   if (cabeca || (J.oculos > 0 && !e.proj)) { r.d *= J.s.cabeca; r.cabeca = !e.escudo; }   // Óculos Escuros: todo acerto vale cabeça
+  else if (regra('cabeca') && !e.proj) r.d *= 0.5;
   return r;
 }
 
@@ -76,7 +83,7 @@ function aplicarAcerto(e, r, ponto) {
   const cat = r.critico ? 'critico' : r.cabeca ? 'cabeca' : 'normal';
   const rotulo = r.critico ? (r.cabeca ? 'FORA NA CABEÇA!' : 'FORA!') : r.cabeca ? 'NA CABEÇA!' : '';
   if (r.cabeca) {
-    somCabeca(); J.cabecas++;
+    somCabeca(); J.cabecas++; save.est.cabecas++;
     if (r.critico) parar(0.04);
   }
   if (nv('morte')) e.lento = 0.5 + 0.35 * nv('morte');
@@ -157,7 +164,7 @@ function atirar() {
 
 // Bullet Time (antes "câmera lenta"): tecla Espaço/E, barra que enche derrubando inimigos
 function usarHabilidade() {
-  if (J.energia < 100 || J.lentidao > 0) return;
+  if (J.energia < 100 || J.lentidao > 0 || regra('semBT')) return;
   J.energia = 0;
   J.lentidao = J.btTotal = J.s.btDur;
   somHabilidade();
@@ -166,7 +173,7 @@ function usarHabilidade() {
 }
 
 function carregarHabilidade(quanto) {
-  if (J.lentidao > 0 || J.energia >= 100) return;
+  if (J.lentidao > 0 || J.energia >= 100 || regra('semBT')) return;
   J.energia = Math.min(100, J.energia + quanto * J.s.btCarga);
   if (J.energia >= 100) somPronto();
 }

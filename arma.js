@@ -25,8 +25,7 @@ function desenharM16(ctx, mira, flash, recarga) {
     ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
     ctx.strokeStyle = cor; ctx.lineWidth = larg; ctx.lineCap = 'round'; ctx.stroke();
   };
-  const METAL = ['#15161b', '#4b4e5a', '#8a8f9f', '#4b4e5a', '#15161b'];
-  const POLIMERO = ['#101115', '#2e3038', '#50535f', '#2e3038', '#101115'];
+  const METAL = PAL.metal, POLIMERO = PAL.preto;   // cores da skin (skins.js)
 
   ctx.lineJoin = 'round';
   // cano e quebra-chama
@@ -38,7 +37,7 @@ function desenharM16(ctx, mira, flash, recarga) {
   ctx.fillStyle = '#2b2d35'; ctx.fill(); ctx.strokeStyle = '#0a0a0f'; ctx.lineWidth = 2.5; ctx.stroke();
   risco(f.x - 12, f.y - 42, f.x - 12, f.y - 58, '#2b2d35', 5);
   risco(f.x + 12, f.y - 42, f.x + 12, f.y - 58, '#2b2d35', 5);
-  risco(f.x, f.y - 42, f.x, f.y - 56, '#c58bff', 4);
+  risco(f.x, f.y - 42, f.x, f.y - 56, PAL.pino, 4);
 
   // carregador aparecendo na lateral
   const c = eixo(0.4);
@@ -96,7 +95,8 @@ function desenharM16(ctx, mira, flash, recarga) {
 
   // clarão do tiro
   if (flash > 0) {
-    const p = eixo(1.04);
+    const p = eixo(1.04), cor = rgbDoTiro(null);
+    if (cor) { clarao(p, 120, cor, '#fff'); return; }
     const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 110);
     g.addColorStop(0, 'rgba(255,225,140,0.95)'); g.addColorStop(1, 'rgba(255,120,20,0)');
     ctx.fillStyle = g; ctx.fillRect(p.x - 110, p.y - 110, 220, 220);

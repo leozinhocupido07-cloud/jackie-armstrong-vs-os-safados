@@ -8,7 +8,8 @@ const PRECO_BAR = JACKIE.dados.precoBar;
 
 const carta = id => (J && J.infinito && J.cartas[id]) || 0;
 const nv = id => nivel(id) + carta(id);                       // melhoria da loja + carta da partida
-const arv = id => (save.arvore[id] ? 1 : 0);                  // só é consultada no infinito
+const temNo = id => (save.arvore[id] ? 1 : 0);                // para a tela da árvore
+const arv = id => (semMelhorias ? 0 : temNo(id));             // para a partida (só no infinito)
 const xpParaNivel = n => 8 + 4 * n;
 
 function iniciarCartas() {
@@ -17,6 +18,8 @@ function iniciarCartas() {
   J.vidaMax = J.vida = 100 + 20 * arv('vida1') + 30 * arv('vida2');
   J.rerrolagens = 1 + arv('rerrola1') + arv('rerrola2');
   J.gorjetas = 30 * arv('gorjeta');
+  if (regra('meiaVida')) J.vidaMax = J.vida = 50;
+  if (regra('pente')) { recalcular(); J.municao = J.s.pente; }
   if (arv('btCheio')) J.energia = 100;
   if (arv('inicio')) {
     const comuns = Object.keys(CARTAS).filter(id => CARTAS[id].rar === 'comum' && id !== 'cura');
@@ -34,6 +37,7 @@ function recalcular() {
   s.perfura += c('perfura');
   s.intervalo /= (1 + 0.12 * c('cadencia')) * (c('cafeina') ? 1.4 : 1);
   s.pente = Math.ceil(s.pente * (1 + 0.25 * c('pente'))) * (c('acumulador') ? 2 : 1);
+  if (regra('pente')) s.pente = Math.ceil(s.pente / 2);
   s.recarga *= Math.pow(0.88, c('recarga')) * (c('acumulador') ? 1.5 : 1);
   s.calibre += 6 * c('calibre');
   if (s.raio) s.raio += 12 * c('calibre');
@@ -48,6 +52,7 @@ function recalcular() {
 function pegarCarta(id) {
   J.cartas[id] = carta(id) + 1;
   J.cartasPegas++;
+  if (CARTAS[id].par) save.est.evolucoes++;
   if (id === 'vida') { J.vidaMax += 20; J.vida += 20; }
   else if (id === 'cura') J.vida = Math.min(J.vidaMax, J.vida + 35);
   else if (id === 'agiota') { J.vidaMax -= 30; J.vida = Math.min(J.vida, J.vidaMax); }
@@ -58,13 +63,13 @@ function pegarCarta(id) {
 }
 
 // ---------- sorteio ----------
-const podeSair = id => carta(id) < CARTAS[id].max && !(id === 'cura' && J.vida >= J.vidaMax) && !(id === 'dedoQ' && !J.qId);
+const podeSair = id => carta(id) < CARTAS[id].max && !(id === 'cura' && J.vida >= J.vidaMax) && !(id === 'dedoQ' && !J.qId) && !(regra('semBT') && (id === 'btDuracao' || id === 'btCarga'));
 
 function sortearCartas(quantas, comMaldita) {
   const r = J.rng.cartas, out = [];
   const evolucoes = Object.keys(CARTAS).filter(id => CARTAS[id].par && podeSair(id) && CARTAS[id].par.every(p => carta(p) >= CARTAS[p].max));
   if (evolucoes.length) out.push(escolhe(r, evolucoes));      // evolução pronta sempre aparece
-  if (comMaldita && J.onda >= 3 && r() < 0.12 && out.length < quantas) {
+  if (comMaldita && (J.onda >= 3 || regra('malditas')) && r() < (regra('malditas') ? 0.55 : 0.12) && out.length < quantas) {
     const m = Object.keys(CARTAS).filter(id => CARTAS[id].maldita && podeSair(id));
     if (m.length) out.push(escolhe(r, m));
   }
@@ -98,7 +103,7 @@ function saqueDoAbate(e, p) {
   const elite = e.chefe && e.tipo.elite;
   ganharXpPartida(elite ? 20 : e.chefe ? 12 : 1);
   const dobro = (J.rng.saque() < 0.12 * carta('moeda') ? 2 : 1) * (carta('agiota') ? 2 : 1);
-  const g = (elite ? 20 : e.chefe ? 8 : J.rng.saque() < 0.2 ? 1 : 0) * dobro;
+  const g = (elite ? 20 : e.chefe ? 8 : J.rng.saque() < 0.2 ? 1 : 0) * dobro * (regra('gorjetas') ? 2 : 1);
   if (g) { J.gorjetas += g; texto3d(p.x, p.topo - 12, `+${g} 🍺`, '#ffd86b', 18); }
   if (elite) J.fila.push('bau');
   return dobro;
@@ -220,10 +225,10 @@ function segundaChance() {
 }
 
 // ---------- Árvore Paranormal ----------
-const noLiberado = id => !ARVORE[id].pede || arv(ARVORE[id].pede);
+const noLiberado = id => !ARVORE[id].pede || temNo(ARVORE[id].pede);
 function comprarNo(id) {
   const n = ARVORE[id];
-  if (arv(id) || !noLiberado(id) || save.fragmentos < n.preco) return false;
+  if (temNo(id) || !noLiberado(id) || save.fragmentos < n.preco) return false;
   save.fragmentos -= n.preco;
   save.arvore[id] = true;
   gravar();

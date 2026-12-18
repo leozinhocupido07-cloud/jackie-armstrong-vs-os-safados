@@ -19,11 +19,12 @@ function desenharPartida() {
       coracao(f.x, f.y, 18, '#b14dff');
       ctx.strokeStyle = '#1c1626'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(f.x, f.y - 9); ctx.lineTo(f.x - 6, f.y); ctx.lineTo(f.x + 5, f.y + 6); ctx.lineTo(f.x, f.y + 18); ctx.stroke();
-    } else if (f.tipo === 'faisca') circulo(f.x + (Math.random() - 0.5) * 10, f.y + (Math.random() - 0.5) * 10, 5, '#ffe9a8');
+    } else if (f.tipo === 'faisca') circulo(f.x + (Math.random() - 0.5) * 10, f.y + (Math.random() - 0.5) * 10, 5, `rgb(${rgbDoTiro('255,233,168')})`);
+    else if (f.tipo === 'glifo') { ctx.globalAlpha = Math.min(1, f.vida * 3); txt(f.t, f.x, f.y, f.tam, '#fff'); ctx.globalAlpha = 1; }
     else if (f.tipo === 'estilhaco') ret(f.x - 4, f.y - 4, 8, 8, f.cor);
     else if (f.tipo === 'explosao') circulo(f.x, f.y, (f.r || 90) * (1 - f.vida / 0.25) + 20, f.cor || 'rgba(192,75,255,0.45)');
     else if (f.tipo === 'rastro') {
-      ctx.strokeStyle = `rgba(220,180,255,${f.vida / f.total * 0.8})`; ctx.lineWidth = 3;
+      ctx.strokeStyle = `rgba(${rgbDoTiro('220,180,255')},${f.vida / f.total * 0.8})`; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(f.x0, f.y0); ctx.lineTo(f.x, f.y); ctx.stroke();
     }
     else if (f.tipo === 'raio') {
@@ -51,13 +52,14 @@ function desenharPartida() {
   ret(34, 52, 272, 16, '#333');
   ret(34, 52, 272 * Math.max(0, J.vida) / J.vidaMax, 16, '#b14dff');
   caixa(W - 320, 20, 300, 62, '#000a', '#a24bff');
-  txt(J.infinito ? 'MODO INFINITO · onda ' + J.onda : `FASE ${J.fase}/${TOTAL_FASES} · ${NOMES_FASE[J.fase - 1]}`, W - 170, 38, 18);
+  txt(J.infinito ? (J.desafio ? (J.desafio.valendo ? 'DESAFIO DO DIA' : 'DESAFIO (treino)') : 'MODO INFINITO') + ' · onda ' + J.onda : `FASE ${J.fase}/${TOTAL_FASES} · ${NOMES_FASE[J.fase - 1]}`, W - 170, 38, 18);
   txt(J.infinito ? `✦ ${Math.round(J.exibF)} fragmentos` : `$ ${Math.round(J.exibD)}`, W - 170, 62, J.bump > 0 ? 22 : 18, J.infinito ? '#c58bff' : '#e3c9ff');
   caixa(W - 220, H - 80, 200, 60, '#000a', '#888');
   txt(J.recarregando ? 'RECARREGANDO' : `${J.municao} / ${J.s.pente}`, W - 120, H - 50, J.recarregando ? 20 : 28);
   txt(ARMAS[J.arma].curto, W - 120, H - 94, 15, ARMAS[J.arma].cor);
   txt((J.s.zoom ? 'direito: zoom · ' : '') + 'clique: atirar · Espaço: Bullet Time · Q: habilidade · R: recarregar · M: som · Esc: pausar', 20, H - 22, 15, '#aaa', 'left', 'normal');
   desenharHudCartas();
+  if (J.desafio) txt(`${REGRAS[J.desafio.regra].icone} ${REGRAS[J.desafio.regra].desc}`, W - 170, 96, 14, '#9dffcf');
   desenharSlotQ();
   desenharLigacao();
   if (J.aviso > 0) {
@@ -99,15 +101,16 @@ function desenharPartida() {
   }
   // mira
   if (J.zoom > 0.6) { desenharMarcador(); return; }   // a luneta já tem a própria mira
-  ctx.strokeStyle = '#c58bff'; ctx.lineWidth = 3;
+  const idMira = save.equip.mira, m = alvoMira();
+  ctx.strokeStyle = idMira ? SKINS[idMira].cor : '#c58bff'; ctx.lineWidth = 3;
   ctx.beginPath();
-  const m = alvoMira();
   ctx.arc(m.x, m.y, J.disp + J.s.calibre * 0.4, 0, Math.PI * 2);
-  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+  if (!idMira) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
     ctx.moveTo(m.x + dx * 4, m.y + dy * 4);
     ctx.lineTo(m.x + dx * 14, m.y + dy * 14);
   }
   ctx.stroke();
+  if (idMira) desenharFormaMira(idMira, m.x, m.y);
   if (J.s.raio) {   // área que o buquê vai pegar
     ctx.strokeStyle = 'rgba(255,140,245,0.35)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(m.x, m.y, J.s.raio, 0, Math.PI * 2); ctx.stroke();

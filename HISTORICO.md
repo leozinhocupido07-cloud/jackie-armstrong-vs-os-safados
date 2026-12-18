@@ -196,6 +196,27 @@ Só o modo infinito mudou; a campanha continua igual. As melhorias da loja conti
 - **Desempenho**: o brilho do inimigo atingido usa uma imagem pronta em vez de um filtro por quadro.
 - **Save versão 5**: guarda a árvore. Saves antigos são convertidos.
 
+## 16. Plano 2.0, Etapa 6: baús, skins, conquistas e desafio diário (18/12/2026)
+
+Coisas para colecionar e um motivo para voltar todo dia. Nada disso deixa o Jackie mais forte e nada se paga com dinheiro real.
+
+- **Corações Partidos 💔**: só servem para abrir baús de skin (100 cada). Vêm de conquistas (40/80/150), nível (25), fase concluída pela primeira vez (30), cada 5 ondas novas no infinito (50) e desafio do dia (100, mais 20 por dia seguido, até +120).
+- **Baús**: 60% comum, 28% raro, 10% épico, 2% lendário, com as chances na tela. Depois de 30 baús sem lendário, o próximo é garantido. Repetida devolve 25/40/80/200. Os baús da tabela de níveis agora existem; o do nível 30 é lendário.
+- **33 skins**: 13 de arma, 7 de efeito de tiro, 7 de efeito de fora e 6 de mira. O plano dizia 32, mas a lista aprovada somava 33.
+- **Exclusivas** (não saem em baú):
+
+| Skin | Como ganhar |
+|---|---|
+| M16 Dourada | 500 tiros na cabeça |
+| Aliança Quebrada (efeito de fora) | zerar a fase 25 |
+| Roxo do Outro Lado (arma) | chegar à onda 30 |
+| Mira do Compromisso | 7 desafios diários seguidos |
+
+- **Álbum de Foras**: o que falta aparece em silhueta, com a raridade. Clicar em uma skin sua equipa; as de arma são escolhidas para cada arma.
+- **36 conquistas**: 12 temas com bronze, prata e ouro. O aviso desliza no canto sem pausar o jogo. Foras, tiros na cabeça e chefes contam a partir desta versão, porque antes o total não era guardado.
+- **Desafio do dia**: a data sorteia a partida, a arma, a habilidade e uma de oito regras. Loja e árvore não valem nele (decisão do dono), então todos jogam iguais. Só a primeira tentativa do dia conta, já ao começar. Um botão copia o resultado para mandar no grupo.
+- **Save versão 6**: saves antigos são convertidos e recebem uma vez os prêmios atrasados de níveis, fases e ondas.
+
 ---
 
 ## Arquivos do projeto
@@ -210,6 +231,15 @@ Só o modo infinito mudou; a campanha continua igual. As melhorias da loja conti
 | `dados/niveis.js` | curva de XP e tabela de recompensas do nível 2 ao 30 |
 | `dados/cartas.js` | as 34 cartas do infinito e os preços do bar |
 | `dados/arvore.js` | os 14 nós da Árvore Paranormal (efeito, preço e lugar na tela) |
+| `dados/skins.js` | as 33 skins: nome, raridade, cores e como ganhar as exclusivas |
+| `dados/baus.js` | preço do baú, garantia, devolução e tudo que dá Corações Partidos |
+| `dados/conquistas.js` | as 36 conquistas, metas e prêmios |
+| `dados/desafios.js` | as oito regras do desafio diário |
+| `skins.js` | skin equipada, cores da arma e do tiro, efeitos de fora e miras |
+| `baus.js` | sorteio dos baús de skin |
+| `conquistas.js` | contagem das conquistas, skins exclusivas e o aviso no canto |
+| `desafio.js` | desafio diário: sorteio pela data, sequência de dias, prêmio e copiar resultado |
+| `telas_colecao.js` | telas de baús, álbum, conquistas e desafio |
 | `cartas.js` | XP da partida, sorteio e efeito das cartas, elite, baú, bar e árvore |
 | `cartas_efeitos.js` | cartas que agem sozinhas: ricochete, drone, corações, fantasma, raios |
 | `telas_infinito.js` | telas de cartas, baú, bar e árvore, e as cartas no HUD |
@@ -257,6 +287,7 @@ Só o modo infinito mudou; a campanha continua igual. As melhorias da loja conti
 - **Trocar piadas**: edite `falas.js`.
 - **Adicionar um personagem**: coloque a imagem recortada (fundo transparente) em `assets/`, registre-a na lista `SPRITES` no começo do `nucleo.js` e use o nome em `chefes.js` ou na lista de inimigos comuns. Só entram personagens adultos e inventados, no mesmo espírito da seção 2.
 - **Mudar dificuldade e preços**: a vida dos inimigos (`vidaBase`) está em `partida.js`; preços e melhorias estão em `dados/melhorias.js`; valores da arma em `dados/armas.js`.
+- **Criar uma skin**: acrescente uma linha em `dados/skins.js`. Mira nova também precisa do desenho em `skins.js`.
 - **Apagar o progresso**: botão no menu do jogo.
 
 ## Ideias para depois

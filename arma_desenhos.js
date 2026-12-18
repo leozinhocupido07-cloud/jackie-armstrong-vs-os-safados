@@ -2,9 +2,7 @@
 
 // Desenho em primeira pessoa da escopeta, sniper, uzis, lança-buquê e besta (a M16 está em arma.js).
 // Como na M16: t = 0 na parte perto do jogador, t = 1 na ponta. "lat" desloca para o lado, "alt" para cima.
-const METAL_ARMA = ['#15161b', '#4b4e5a', '#8a8f9f', '#4b4e5a', '#15161b'];
-const PRETO_ARMA = ['#101115', '#2e3038', '#50535f', '#2e3038', '#101115'];
-const MADEIRA_ROXA = ['#1f0f2b', '#4a2463', '#7d46a0', '#4a2463', '#1f0f2b'];
+// As cores vêm de PAL (skins.js), que muda conforme a skin equipada.
 
 function kitArma(base, ponta) {
   const eixo = (t, alt = 0, lat = 0) => ({
@@ -38,13 +36,16 @@ function kitArma(base, ponta) {
 }
 
 // clarão do tiro: brilho redondo com uma estrela no meio
-function clarao(p, r, brilho, miolo, pontas = 12) {
+// fixo = não troca a cor pela skin de tiro (usado nas miniaturas)
+function clarao(p, r, brilho, miolo, pontas = 12, fixo = false) {
+  const cor = fixo ? null : rgbDoTiro(null);
+  if (cor) { brilho = cor; miolo = '#fff'; }
   const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
   g.addColorStop(0, `rgba(${brilho},0.95)`); g.addColorStop(1, `rgba(${brilho},0)`);
   ctx.fillStyle = g; ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
   ctx.fillStyle = miolo; ctx.beginPath();
   for (let i = 0; i < pontas; i++) {
-    const raio = r * (i % 2 ? 0.1 : 0.25 + Math.random() * 0.3), a = i * Math.PI * 2 / pontas;
+    const raio = r * (i % 2 ? 0.1 : 0.25 + (fixo ? 0.2 : Math.random() * 0.3)), a = i * Math.PI * 2 / pontas;
     ctx.lineTo(p.x + Math.cos(a) * raio, p.y + Math.sin(a) * raio * 0.8);
   }
   ctx.fill();
@@ -59,23 +60,23 @@ function poseArma(mira, coice, recarga, pontaY = 450) {
 
 function desenharEscopeta(mira, flash, recarga) {
   const k = poseArma(mira, flash > 0 ? 34 : 0, recarga, 455), { eixo, risco, peca, mao } = k;
-  for (const l of [-1, 1]) peca(0.4, 25, 1, 17, METAL_ARMA, 0, l * 25);            // dois canos
+  for (const l of [-1, 1]) peca(0.4, 25, 1, 17, PAL.metal, 0, l * 25);            // dois canos
   for (const l of [-1, 1]) {
     const b = eixo(1, 0, l * 25);
     ctx.beginPath(); ctx.ellipse(b.x, b.y, 16, 8, 0, 0, 7); ctx.fillStyle = '#050507'; ctx.fill();
     ctx.strokeStyle = '#8a8f9f'; ctx.lineWidth = 3; ctx.stroke();
   }
-  peca(0.4, 7, 0.97, 4, PRETO_ARMA, 6);                                              // fita entre os canos
+  peca(0.4, 7, 0.97, 4, PAL.preto, 6);                                              // fita entre os canos
   const m = eixo(0.96, 12); circulo(m.x, m.y, 6, '#f0a6ff');                         // massa de mira
-  peca(0.46, 66, 0.74, 50, MADEIRA_ROXA);                                            // telha de madeira
+  peca(0.46, 66, 0.74, 50, PAL.madeira);                                            // telha de madeira
   for (let i = 0; i < 6; i++) { const p = eixo(0.5 + i * 0.04), w = 56 - i * 3; risco(p.x - w, p.y, p.x + w, p.y, '#1f0f2b', 4); }
-  peca(0.14, 88, 0.46, 64, METAL_ARMA);                                              // báscula
-  peca(0.3, 30, 0.42, 26, PRETO_ARMA, 8);
+  peca(0.14, 88, 0.46, 64, PAL.metal);                                              // báscula
+  peca(0.3, 30, 0.42, 26, PAL.preto, 8);
   for (let i = 0; i < 4; i++) {                                                      // cartuchos na lateral
     const p = eixo(0.18 + i * 0.065, 0, 74);
-    risco(p.x - 8, p.y, p.x + 20, p.y - 3, '#b14dff', 17); risco(p.x + 20, p.y - 3, p.x + 26, p.y - 4, '#ffd86b', 17);
+    risco(p.x - 8, p.y, p.x + 20, p.y - 3, PAL.detalhe, 17); risco(p.x + 20, p.y - 3, p.x + 26, p.y - 4, '#ffd86b', 17);
   }
-  const c = eixo(0.24); coracao(c.x, c.y, 17, '#b14dff');                            // coração rachado gravado
+  const c = eixo(0.24); coracao(c.x, c.y, 17, PAL.detalhe);                            // coração rachado gravado
   risco(c.x, c.y - 10, c.x - 6, c.y, '#15161b', 3); risco(c.x - 6, c.y, c.x + 3, c.y + 12, '#15161b', 3);
   mao(0.6, -1, 190, 56, recarga * 90);
   mao(0.1, 1, 120, 84);
@@ -84,18 +85,18 @@ function desenharEscopeta(mira, flash, recarga) {
 
 function desenharSniper(mira, flash, recarga) {
   const k = poseArma(mira, flash > 0 ? 40 : 0, recarga, 400), { eixo, risco, peca, mao } = k;
-  peca(0.6, 15, 0.95, 9, METAL_ARMA);                                                // cano longo
-  peca(0.92, 17, 1, 15, PRETO_ARMA);                                                 // freio de boca
+  peca(0.6, 15, 0.95, 9, PAL.metal);                                                // cano longo
+  peca(0.92, 17, 1, 15, PAL.preto);                                                 // freio de boca
   for (const t of [0.945, 0.97]) { const p = eixo(t); risco(p.x - 11, p.y, p.x + 11, p.y, '#050507', 4); }
   for (const l of [-1, 1]) { const p = eixo(0.72); risco(p.x + l * 12, p.y, p.x + l * 62, p.y + 62, '#2b2d35', 9); }   // bipé
-  peca(0.1, 84, 0.66, 30, MADEIRA_ROXA);                                             // coronha e telha
-  peca(0.2, 40, 0.58, 24, METAL_ARMA, 6);
+  peca(0.1, 84, 0.66, 30, PAL.madeira);                                             // coronha e telha
+  peca(0.2, 40, 0.58, 24, PAL.metal, 6);
   const f = eixo(0.28, 0, 70);                                                       // ferrolho
   risco(f.x - 24, f.y, f.x + 34, f.y + 12, '#8a8f9f', 11); circulo(f.x + 40, f.y + 15, 13, '#b6bac8');
   mao(0.5, -1, 190, 38, recarga * 60);
   // luneta: tubo, anéis e a lente de trás virada para o jogador
-  peca(0.3, 36, 0.62, 27, PRETO_ARMA, 70);
-  peca(0.56, 36, 0.66, 34, PRETO_ARMA, 70);
+  peca(0.3, 36, 0.62, 27, PAL.preto, 70);
+  peca(0.56, 36, 0.66, 34, PAL.preto, 70);
   for (const t of [0.36, 0.52]) { const p = eixo(t, 60); risco(p.x - 32, p.y, p.x + 32, p.y, '#4b4e5a', 9); }
   const l = eixo(0.27, 72);
   circulo(l.x, l.y, 46, '#0b0c11');
@@ -134,14 +135,14 @@ function desenharUzis(mira, flash, recarga) {
     const k = kitArma({ x: 640 + l * 300 + desvio * 0.1, y: 790 + coice + recarga * 170 },
       { x: 640 + l * 150 + desvio * 0.62, y: 455 + (mira.y - 360) * 0.3 + coice + recarga * 190 });
     const { eixo, risco, peca, mao } = k;
-    peca(0.8, 19, 1, 15, METAL_ARMA);                                                // cano curto
-    peca(0.16, 78, 0.84, 46, METAL_ARMA);                                            // corpo quadrado
-    peca(0.2, 34, 0.8, 20, PRETO_ARMA, 8);
+    peca(0.8, 19, 1, 15, PAL.metal);                                                // cano curto
+    peca(0.16, 78, 0.84, 46, PAL.metal);                                            // corpo quadrado
+    peca(0.2, 34, 0.8, 20, PAL.preto, 8);
     const a = eixo(0.56, 12); risco(a.x - 15, a.y, a.x + 15, a.y, '#b6bac8', 11);    // alavanca em cima
     const m = eixo(0.8, 10);
     risco(m.x - 13, m.y, m.x - 13, m.y - 20, '#2b2d35', 6); risco(m.x + 13, m.y, m.x + 13, m.y - 20, '#2b2d35', 6);
     risco(m.x, m.y, m.x, m.y - 14, '#ffe06b', 4);
-    for (let i = 0; i < 3; i++) { const p = eixo(0.28 + i * 0.07); risco(p.x + l * 46, p.y, p.x + l * 62, p.y - 2, '#b14dff', 8); }
+    for (let i = 0; i < 3; i++) { const p = eixo(0.28 + i * 0.07); risco(p.x + l * 46, p.y, p.x + l * 62, p.y - 2, PAL.detalhe, 8); }
     mao(0.22, l, 130, 62, recarga * 60);
     if (atira) clarao(eixo(1.08), 85, '255,235,130', '#fffbe0', 10);
   }
@@ -152,9 +153,9 @@ function desenharLancaBuque(mira, flash, recarga) {
   const cheio = J.municao > 0 && !J.recarregando && J.espera < 0.45, b = eixo(1);
   ctx.beginPath(); ctx.ellipse(b.x, b.y, 76, 30, 0, 0, 7); ctx.fillStyle = '#12061f'; ctx.fill();
   if (cheio) desenharBuque(b.x, b.y - 14, 50);                                       // próximo buquê na boca
-  peca(0.14, 84, 0.9, 62, MADEIRA_ROXA);                                             // tubo
-  peca(0.86, 64, 1, 78, METAL_ARMA);                                                 // boca em sino
-  for (const t of [0.34, 0.8]) peca(t, 84 - t * 24, t + 0.05, 82 - t * 24, METAL_ARMA);
+  peca(0.14, 84, 0.9, 62, PAL.madeira);                                             // tubo
+  peca(0.86, 64, 1, 78, PAL.metal);                                                 // boca em sino
+  for (const t of [0.34, 0.8]) peca(t, 84 - t * 24, t + 0.05, 82 - t * 24, PAL.metal);
   for (let i = 0; i < 3; i++) { const p = eixo(0.45 + i * 0.12); coracao(p.x, p.y, 17 - i * 2, '#ff8cf5'); }
   const l = eixo(0.82, 0, 0);                                                        // laço de fita
   for (const s of [-1, 1]) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(l.x + s * 22, l.y, 21, 11, s * 0.35, 0, 7); ctx.fill(); }
@@ -167,13 +168,13 @@ function desenharLancaBuque(mira, flash, recarga) {
 function desenharBesta(mira, flash, recarga) {
   const k = poseArma(mira, flash > 0 ? 14 : 0, recarga, 455), { eixo, risco, peca, mao } = k;
   const armada = J.municao > 0 && !J.recarregando && J.espera < 0.3;
-  peca(0.08, 74, 0.5, 34, MADEIRA_ROXA);                                             // coronha
-  peca(0.42, 30, 0.92, 18, MADEIRA_ROXA);                                            // trilho
-  peca(0.3, 8, 0.92, 5, PRETO_ARMA, 8);
+  peca(0.08, 74, 0.5, 34, PAL.madeira);                                             // coronha
+  peca(0.42, 30, 0.92, 18, PAL.madeira);                                            // trilho
+  peca(0.3, 8, 0.92, 5, PAL.preto, 8);
   // braços do arco e corda (a corda fica puxada quando a besta está armada)
   const c = eixo(0.84), n = armada ? eixo(0.5, 8) : eixo(0.78, 8), larg = armada ? 205 : 235, alt = armada ? 62 : 26;
   ctx.lineCap = 'round';
-  for (const [cor, w] of [['#0a0a0f', 24], ['#5b5f6d', 17], ['#b6bac8', 5]]) {
+  for (const [cor, w] of [['#0a0a0f', 24], [PAL === PAL_PADRAO ? '#5b5f6d' : PAL.metal[1], 17], [PAL === PAL_PADRAO ? '#b6bac8' : PAL.metal[2], 5]]) {
     ctx.strokeStyle = cor; ctx.lineWidth = w; ctx.beginPath();
     ctx.moveTo(c.x - larg, c.y + alt); ctx.quadraticCurveTo(c.x - larg * 0.55, c.y - 30, c.x, c.y);
     ctx.quadraticCurveTo(c.x + larg * 0.55, c.y - 30, c.x + larg, c.y + alt); ctx.stroke();
@@ -183,14 +184,15 @@ function desenharBesta(mira, flash, recarga) {
   if (armada) {                                                                      // flecha do anticupido
     const a = eixo(0.5, 10), p = eixo(1.06, 10);
     risco(a.x, a.y, p.x, p.y, '#0a0a0f', 11); risco(a.x, a.y, p.x, p.y, '#e9dcff', 7);
-    for (const s of [-1, 1]) risco(a.x, a.y - 8, a.x + s * 15, a.y + 10, '#b14dff', 7);
-    ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, -1); coracao(0, 4, 17, '#b14dff'); ctx.restore();   // ponta: coração de cabeça para baixo
+    for (const s of [-1, 1]) risco(a.x, a.y - 8, a.x + s * 15, a.y + 10, PAL.detalhe, 7);
+    ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, -1); coracao(0, 4, 17, PAL.detalhe); ctx.restore();   // ponta: coração de cabeça para baixo
   }
   mao(0.46, -1, 190, 32, recarga * 60);
   mao(0.1, 1, 120, 70);
 }
 
 function desenharArma(mira, flash, recarga) {
+  PAL = paletaDe(PREVIA.ativa ? PREVIA.ativa.arma : save.equip.arma[J.arma]);
   if (J.zoom > 0.01) desenharLuneta(mira, J.zoom);
   if (J.zoom > 0.6) return;   // olhando pela luneta, a arma sai da frente
   switch (J.arma) {
