@@ -4,39 +4,7 @@
 // moedas voando, contador girando, resultado contando e brilho de raridade).
 // Tudo aqui usa Math.random só para efeito visual: não mexe na semente do jogo.
 
-const ESCALA_PENTA = [0, 2, 4, 7, 9];
 const MOEDA_ALVO = { x: W - 170, y: 62 };   // onde fica o contador no HUD
-
-// ---------- sons ----------
-const somTic = () => som(1800, 0.04, 'square', 0.03, 0.6);
-const somToc = () => som(180, 0.12, 'sine', 0.14, 0.4);
-const somPlin = tom => {
-  const f = 880 * Math.pow(1.122, Math.min(tom, 10));
-  som(f, 0.12, 'sine', 0.045, 1);
-  som(f * 2, 0.08, 'sine', 0.018, 1, 0.02);
-};
-const somLinha = i => som(440 * Math.pow(1.122, i), 0.12, 'triangle', 0.08, 0.9);
-const somDing = () => sequencia([1047, 1568], 0.1, 'sine', 0.1);
-function somVidro() {   // baixinho: vidro quebrando
-  for (let i = 0; i < 6; i++) som(2600 + Math.random() * 1800, 0.05, 'square', 0.014, 0.4, i * 0.025);
-  som(1800, 0.2, 'triangle', 0.012, 0.3, 0.05);
-}
-function somAbate(combo) {   // sobe por degraus de escala pentatônica
-  const passo = Math.min(combo, 15) - 1;
-  const semitons = ESCALA_PENTA[passo % 5] + 12 * Math.floor(passo / 5);
-  const f = 330 * Math.pow(2, semitons / 12);
-  som(f, 0.14, 'triangle', 0.08, 0.5);
-  if (combo % 5 === 0) som(f * 2, 0.12, 'sine', 0.04, 0.9, 0.03);
-}
-function somRaridade(id) {
-  if (id === 'raro') sequencia([659, 880], 0.08, 'triangle', 0.08);
-  else if (id === 'epico') sequencia([523, 659, 784, 1047], 0.07, 'triangle', 0.09);
-  else if (id === 'lendario') {
-    sequencia([392, 523, 659, 784, 1047, 1319, 1568], 0.07, 'square', 0.07);
-    som(60, 0.9, 'sawtooth', 0.12, 0.5);
-    if (J) abalar(0.4);
-  }
-}
 
 // ---------- efeitos de acerto ----------
 function abalar(x) { if (J) J.tremor = Math.max(J.tremor, x); }
@@ -75,7 +43,7 @@ function desenharDano(f) {
 function marcarAcerto(cabeca) {
   J.marcadorT = 0.15;
   J.marcadorG = cabeca;
-  if (cabeca) somToc(); else somTic();
+  if (!cabeca) tocar('acerto');   // na cabeça o som é outro (tiro.js)
 }
 
 function desenharMarcador() {
@@ -96,7 +64,7 @@ function desenharMarcador() {
 
 // ---------- combo ----------
 function perderCombo() {
-  if (J.combo >= 5) { somVidro(); J.comboPerdidoT = 1.2; }
+  if (J.combo >= 5) { tocar('combo_quebra'); J.comboPerdidoT = 1.2; }
   J.combo = 0;
 }
 
@@ -126,7 +94,7 @@ function atualizarSuco(dt) {
     c.t += dt;
     if (c.t >= c.dur) {
       J['pend' + c.m] -= c.v;
-      somPlin(J.plinTom++);
+      somMoeda(J.plinTom++);
       J.plinT = 0.5;
       J.bump = 0.15;
     }
@@ -161,11 +129,11 @@ function desenharContagem(linhas, x, y) {
   const tempo = J.resPula ? 99 : (relogio - J.resIni) / 1000;
   const inicio = i => 0.4 + i * 0.5;
   if (J.resPula) {
-    if (!J.resDing) { J.resDing = true; somDing(); }
+    if (!J.resDing) { J.resDing = true; tocar('total'); }
     J.resSomN = linhas.length;
   } else {
     while (J.resSomN < linhas.length && tempo >= inicio(J.resSomN)) somLinha(J.resSomN++);
-    if (!J.resDing && tempo >= inicio(linhas.length) + 0.1) { J.resDing = true; somDing(); }
+    if (!J.resDing && tempo >= inicio(linhas.length) + 0.1) { J.resDing = true; tocar('total'); }
   }
   linhas.forEach(([rotulo, valor, pre, cor], i) => {
     const cx = x + (i % 2) * 320, cy = y + Math.floor(i / 2) * 30;

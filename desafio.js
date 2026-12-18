@@ -56,7 +56,7 @@ const resultadoDaPartida = () => ({ data: J.desafio.data, onda: J.onda, combo: J
 
 let copiadoEm = -9999;
 function copiar(texto) {
-  const ok = () => { copiadoEm = relogio; som(880, 0.12, 'triangle', 0.08, 1.4); };
+  const ok = () => { copiadoEm = relogio; tocar('copiou'); };
   const antigo = () => {   // navegador sem permissão (por exemplo, arquivo aberto direto do disco)
     const a = document.createElement('textarea');
     a.value = texto; a.style.position = 'fixed'; a.style.opacity = '0';

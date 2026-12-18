@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sons do Jackie</title>
+<style>
+  body { margin:0 auto; padding:24px; max-width:1000px; background:#0d0718; color:#eee; font:16px "Trebuchet MS", sans-serif; }
+  h1 { color:#e3c9ff; margin:0 0 4px; } h2 { color:#c58bff; font-size:20px; margin:28px 0 10px; } p { color:#b9a9cc; margin:4px 0 12px; }
+  button { background:#1d1230; color:#fff; border:2px solid #a24bff; border-radius:9px; padding:9px 13px; margin:0 6px 8px 0; font:inherit; cursor:pointer; }
+  button:hover, button.ligado { background:#a24bff; } button small { opacity:.7; }
+  label { margin-right:22px; }
+</style>
+</head>
+<body>
+<h1>Sons do Jackie</h1>
+<p>Clique para ouvir. Se algum não agradar, anote o nome que está no botão.</p>
+<p><label>Música <input type="range" id="vm" min="0" max="100" value="70"></label><label>Efeitos <input type="range" id="ve" min="0" max="100" value="70"></label></p>
+<h2>Músicas</h2>
+<p>Cada uma tem uma parte sem melodia e outra com. "Animada" é como ela fica com combo alto.</p>
+<div id="musicas"></div>
+<button id="animo">Animada: não</button><button id="lento">Bullet Time: não</button>
+<div id="efeitos"></div>
+<script src="base.js"></script>
+<script src="dados/sons.js"></script>
+<script src="dados/musicas.js"></script>
+<script src="lib/zzfx.js"></script>
+<script>
+// o mínimo que o código de som espera encontrar do jogo. Esta página não lê nem grava o progresso.
+let tela = 'jogo', escolhida = '';
+const J = { combo: 0, lentidao: 0, inimigos: [], s: { recarga: 1.5 } };
+const save = { som: { musica: 70, efeitos: 70, mudo: false } };
+const gravar = () => {}, abalar = () => {};
+</script>
+<script src="som.js"></script>
+<script src="efeitos_som.js"></script>
+<script src="musica.js"></script>
+<script>
+trilhaDaTela = () => escolhida;
+const GRUPOS = { 'Armas': /^(tiro_|pente|cartucho|arma_|explosao)/, 'Entrada dos chefes': /^chefe_/, 'Habilidades e Jackie': /^(q_|bt_|dor|confete|bloqueado|blindado)/,
+  'Prêmios e telas': /^(linha|total|nivel|comum|raro|epico|lendario|conquista|carta_|bau_|compra|caixa|vitoria|derrota|botao|equipar|copiou|bar$)/, 'Na partida': /./ };
+const criar = (onde, texto, acao) => { const b = document.createElement('button'); b.textContent = texto; b.onclick = () => { ligarAudio(); acao(b); }; onde.append(b); return b; };
+for (const [id, m] of Object.entries(MUSICAS)) {
+  criar(document.getElementById('musicas'), `${id}: ${m.nome}`, b => {
+    const igual = escolhida === id;
+    for (const o of document.querySelectorAll('#musicas button')) o.classList.remove('ligado');
+    if (igual) { pararTrilha(0.3); escolhida = ''; } else { escolhida = id; ONDE_PAROU[id] = 0; b.classList.add('ligado'); }
+  });
+}
+const feitos = new Set(), caixa = document.getElementById('efeitos');
+for (const [nome, regra] of Object.entries(GRUPOS)) {
+  const h = document.createElement('h2'), d = document.createElement('div');
+  h.textContent = nome; caixa.append(h, d);
+  for (const id of Object.keys(SONS)) if (!feitos.has(id) && regra.test(id)) { feitos.add(id); criar(d, id, () => id.startsWith('chefe_') ? somChefe({ toque: id.slice(6) }) : tocar(id)); }
+  if (nome === 'Armas') for (const a of Object.keys(RECARGA_SOM)) criar(d, 'recarga ' + a, () => { somRecarga(a); setTimeout(() => somRecarregou(a), 1500); });
+  if (nome === 'Na partida') criar(d, 'combo de 1 a 15', () => { for (let i = 1; i <= 15; i++) setTimeout(() => somAbate(i), i * 220); });
+}
+document.getElementById('vm').oninput = e => { save.som.musica = +e.target.value; aplicarVolumes(); };
+document.getElementById('ve').oninput = e => { save.som.efeitos = +e.target.value; aplicarVolumes(); };
+document.getElementById('animo').onclick = e => { J.combo = J.combo ? 0 : 20; e.target.textContent = 'Animada: ' + (J.combo ? 'sim' : 'não'); };
+document.getElementById('lento').onclick = e => { J.lentidao = J.lentidao ? 0 : 1; e.target.textContent = 'Bullet Time: ' + (J.lentidao ? 'sim' : 'não'); };
+setInterval(() => { if (escolhida) atualizarMusica(); }, 60);
+</script>
+</body>
+</html>

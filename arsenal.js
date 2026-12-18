@@ -1,38 +1,10 @@
 'use strict';
 
-// Arsenal: arma escolhida, buquê explosivo, flecha que prende, sons e ícones das armas.
+// Arsenal: arma escolhida, buquê explosivo, flecha que prende e ícones das armas.
 // Os números de cada arma ficam em dados/armas.js; os desenhos em primeira pessoa, em arma.js e arma_desenhos.js.
 const ARMAS = JACKIE.dados.armas;
 const armaDesbloqueada = id => id === 'm16' || nivelJackie() >= nivelDaRecompensa('arma', id);
 const armaEscolhida = () => armaDesbloqueada(save.arma) ? save.arma : 'm16';
-
-// ---------- sons ----------
-function somTiro(id) {
-  const v = Math.random();   // pequena variação de tom, só no som
-  if (id === 'escopeta') {
-    som(95 + v * 15, 0.3, 'sawtooth', 0.15, 0.3); som(420, 0.12, 'square', 0.07, 0.15);
-    som(260, 0.05, 'square', 0.05, 0.7, 0.32); som(340, 0.05, 'square', 0.05, 0.7, 0.44);   // "chac-chac"
-  } else if (id === 'sniper') {
-    som(2600, 0.07, 'square', 0.06, 0.2); som(70, 0.6, 'sawtooth', 0.16, 0.35);
-    som(500, 0.04, 'square', 0.04, 0.8, 0.6); som(380, 0.04, 'square', 0.04, 0.8, 0.75);     // ferrolho
-  } else if (id === 'uzis') {
-    som(250 + v * 90, 0.045, 'sawtooth', 0.04, 0.4); som(1300, 0.02, 'square', 0.014, 0.3);
-  } else if (id === 'lanca') {
-    som(170, 0.22, 'sine', 0.2, 0.4); som(520, 0.16, 'triangle', 0.07, 2);
-  } else if (id === 'besta') {
-    som(310 + v * 30, 0.16, 'triangle', 0.15, 0.4); som(1700, 0.12, 'sine', 0.05, 0.3);
-  } else {
-    som(150 + v * 40, 0.07, 'sawtooth', 0.045, 0.4); som(900, 0.03, 'square', 0.02, 0.2);
-  }
-}
-
-// [tom, quantos estalos] de cada recarga
-const RECARGA_SOM = { m16: [300, 1], escopeta: [220, 4], sniper: [420, 2], uzis: [360, 2], lanca: [160, 3], besta: [260, 2] };
-function somRecarga(id) {
-  const [tom, vezes] = RECARGA_SOM[id], passo = J.s.recarga / (vezes + 1);
-  for (let i = 0; i < vezes; i++) som(tom * (1 + i * 0.08), 0.1, 'square', 0.05, 1.5, i * passo);
-}
-const somRecarregou = id => som(RECARGA_SOM[id][0] * 2, 0.1, 'square', 0.05, 1.3);
 
 // ---------- Besta do Anticupido ----------
 function prender(e) {
@@ -68,14 +40,13 @@ function atualizarBuques(dt) {
 function distanciaDoCorpo(e, x, y) {
   const p = projetar(e);
   if (e.proj) return Math.max(0, Math.hypot(x - p.x, y - (p.pe - 100 * p.esc)) - 34 * p.esc);
-  return Math.hypot(Math.max(0, Math.abs(x - p.x) - 36 * p.esc), Math.max(0, p.topo - y, y - p.pe));
+  return Math.hypot(Math.max(0, Math.abs(x - p.x) - 36 * larguraDe(e) * p.esc), Math.max(0, p.topo - y, y - p.pe));
 }
 
 function explodirBuque(b) {
   const raio = J.s.raio;
   J.efeitos.push({ tipo: 'explosao', x: b.x, y: b.y, vida: 0.25, r: raio, cor: 'rgba(255,140,245,0.4)' });
-  som(80, 0.45, 'sawtooth', 0.15, 0.3);
-  sequencia([1047, 1319, 1568], 0.04, 'triangle', 0.06);
+  tocar('explosao_buque');
   const cores = ['#ff8cf5', '#f0a6ff', '#fff', '#c04bff', '#8f6bff'];
   for (let i = 0; i < 30 && J.efeitos.length < 260; i++) {   // pétalas
     const a = Math.random() * Math.PI * 2, v = 100 + Math.random() * 340;

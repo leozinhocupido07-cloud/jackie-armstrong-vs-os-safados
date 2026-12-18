@@ -15,7 +15,7 @@ function abrirNaTela(tipo) {
   const res = abrirBauSkin(tipo);
   if (!res) return;
   bau = { t0: relogio, res, fagulhas: [], estourou: false };
-  som(90, 1.1, 'sawtooth', 0.06, 3);
+  tocar('bau_treme');
 }
 
 function desenharBauGrande(x, y, aberto, cor, brilho) {
@@ -48,7 +48,6 @@ function telaBaus() {
       bau.estourou = true;
       bau.t1 = relogio;
       somRaridade(res.rar);
-      if (res.rar === 'comum') sequencia([523, 659], 0.08, 'triangle', 0.08);
       const n = { comum: 30, raro: 50, epico: 80, lendario: 130 }[res.rar];
       for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 120 + Math.random() * 520; bau.fagulhas.push({ vx: Math.cos(a) * v, vy: Math.sin(a) * v - 200, r: 3 + Math.random() * 5, cor: i % 3 ? cor : '#fff' }); }
     }
@@ -128,7 +127,7 @@ function telaAlbum() {
     quebrarCentro(id ? (tem ? s.nome : '???') : 'Visual de fábrica', x + 71, y + 98, 130, 13, tem ? '#fff' : '#8a7aa5');
     if (s) txt(JACKIE.dados.raridades[s.rar].nome, x + 71, y + 130, 11, cor);
     if (id === equipada) { ctx.strokeStyle = '#9dffcf'; ctx.lineWidth = 4; ctx.strokeRect(x - 1, y - 1, 144, 142); txt('✔', x + 126, y + 16, 18, '#9dffcf'); }
-    if (tem && !naoServe) botoes.push({ x, y, w: 142, h: 140, acao: () => { equipar(id, abaAlbum, armaAlbum); som(700, 0.1, 'triangle', 0.07, 1.4); } });
+    if (tem && !naoServe) botoes.push({ x, y, w: 142, h: 140, acao: () => { equipar(id, abaAlbum, armaAlbum); tocar('equipar'); } });
   });
   // painel da direita: prévia do que está sob o mouse (ou do que está equipado)
   const id = foco !== null ? foco : equipada, s = SKINS[id], tem = !id || temSkin(id);

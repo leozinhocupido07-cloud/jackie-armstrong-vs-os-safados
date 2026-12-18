@@ -26,7 +26,7 @@ function texto3d(x, y, t, cor, tam = 22) {
 // cat: 'normal' | 'cabeca' | 'critico' (só muda o número de dano mostrado); ponto: onde mostrar o número
 function ferir(e, dano, cat = 'normal', ponto = null, rotulo = '') {
   if (e.fora) return;
-  if (e.escudo) { if (Math.random() < 0.15) texto3d(mouse.x, mouse.y, 'IMUNE', '#dcb8ff'); return; }
+  if (e.escudo) { tocar('imune'); if (Math.random() < 0.15) texto3d(mouse.x, mouse.y, 'IMUNE', '#dcb8ff'); return; }
   e.semLevar = 0;
   e.hp -= dano;
   e.atingido = 0.1;
@@ -39,7 +39,7 @@ function ferir(e, dano, cat = 'normal', ponto = null, rotulo = '') {
   if (e.hp > 0) return;
   e.fora = 0.001;
   if (e.proj === 'caixa') { e.fora = 0.6; estilhacar(p.x, p.pe - 100 * p.esc, 14); ativarPoder(e.poder); return; }
-  if (e.proj || e.clone) { e.fora = 0.6; som(700, 0.1, 'triangle', 0.06, 0.4); return; }
+  if (e.proj || e.clone) { e.fora = 0.6; tocar('projetil'); return; }
   J.abates++;
   save.est.foras++;
   if (e.chefe) {
@@ -83,7 +83,7 @@ function aplicarAcerto(e, r, ponto) {
   const cat = r.critico ? 'critico' : r.cabeca ? 'cabeca' : 'normal';
   const rotulo = r.critico ? (r.cabeca ? 'FORA NA CABEÇA!' : 'FORA!') : r.cabeca ? 'NA CABEÇA!' : '';
   if (r.cabeca) {
-    somCabeca(); J.cabecas++; save.est.cabecas++;
+    tocar('cabeca'); J.cabecas++; save.est.cabecas++;
     if (r.critico) parar(0.04);
   }
   if (nv('morte')) e.lento = 0.5 + 0.35 * nv('morte');
@@ -167,7 +167,7 @@ function usarHabilidade() {
   if (J.energia < 100 || J.lentidao > 0 || regra('semBT')) return;
   J.energia = 0;
   J.lentidao = J.btTotal = J.s.btDur;
-  somHabilidade();
+  tocar('bt_entra');
   if (carta('pausa')) for (const e of J.inimigos) if (emJogo(e)) e.atordoado = Math.max(e.atordoado || 0, 3 * J.s.btEscala);   // o relógio do atordoamento anda devagar no Bullet Time
   soltarPiada('Calma aí, galera. Um de cada vez... e bem devagar.');
 }
@@ -175,7 +175,7 @@ function usarHabilidade() {
 function carregarHabilidade(quanto) {
   if (J.lentidao > 0 || J.energia >= 100 || regra('semBT')) return;
   J.energia = Math.min(100, J.energia + quanto * J.s.btCarga);
-  if (J.energia >= 100) somPronto();
+  if (J.energia >= 100) tocar('bt_pronto');
 }
 
 function naCabeca(e, ponto) {

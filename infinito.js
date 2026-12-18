@@ -22,7 +22,7 @@ function contarCombo(e) {
     J.grito = `${grito}  x${J.combo}`;
     J.gritoTempo = 1.3;
     J.tremor = 0.25;
-    sequencia([523, 659, 784, 1047], 0.06, 'square', 0.06);
+    tocar('combo_10');
   }
 }
 
@@ -48,7 +48,7 @@ function ativarPoder(tipo) {
   const p = PODERES[tipo];
   J.grito = p.aviso;
   J.gritoTempo = 1.3;
-  sequencia([392, 523, 784, 1047, 1319], 0.05, 'triangle', 0.1);
+  tocar('caixa_poder');
   if (tipo === 'furia') { J.furia = 8; J.recarregando = 0; J.municao = J.s.pente; }
   else if (tipo === 'triplo') J.triplo = 8;
   else if (tipo === 'tempo') J.energia = 100;

@@ -149,15 +149,15 @@ function abrirEscolha() {
   const ids = sortearCartas(3 + arv('quarta') + carta('indeciso'), true);
   if (!ids.length) { proximaTela(); return; }
   abrirTela('cartas', { ids });
-  sequencia([523, 784, 1047], 0.07, 'triangle', 0.09);
-  somRaridade(melhorRaridade(ids));
+  const rar = melhorRaridade(ids);
+  if (rar === 'comum') tocar('carta_abre'); else somRaridade(rar);
 }
 
 function escolherCarta(i) {
   const id = J.painel.ids[i];
   if (!id || !painelPronto()) return;
   pegarCarta(id);
-  som(660, 0.2, 'triangle', 0.1, 1.6);
+  tocar('carta_pega');
   proximaTela();
 }
 
@@ -177,13 +177,14 @@ function abrirBau() {
     if (id) { ids.push(id); pegarCarta(id); }
   }
   abrirTela('bau', { ids });
-  sequencia([262, 330, 392, 523, 659, 784], 0.08, 'triangle', 0.1);
-  somRaridade(melhorRaridade(ids));
+  tocar('bau_elite');
+  const rar = melhorRaridade(ids);
+  if (rar !== 'comum') tocar(rar, { atraso: 0.6 });
 }
 
 function abrirBar() {
   abrirTela('bar', { ids: sortearCartas(3, true), vendidas: [], frase: sorteia(BAR), curas: 0, dados: 0 });
-  sequencia([196, 247, 294, 370], 0.12, 'sine', 0.12);
+  tocar('bar');
 }
 
 const precoNoBar = {
@@ -202,7 +203,7 @@ function comprarNoBar(tipo, i) {
   if (tipo === 'carta') { p.vendidas.push(i); pegarCarta(id); }
   else if (tipo === 'cura') { p.curas++; J.vida = Math.min(J.vidaMax, J.vida + 40); }
   else { p.dados++; J.rerrolagens++; }
-  som(500, 0.2, 'triangle', 0.1, 2);
+  tocar('compra');
   return true;
 }
 
@@ -232,6 +233,6 @@ function comprarNo(id) {
   save.fragmentos -= n.preco;
   save.arvore[id] = true;
   gravar();
-  sequencia([392, 523, 784], 0.08, 'triangle', 0.1);
+  tocar('compra'); tocar('raro', { atraso: 0.12 });
   return true;
 }

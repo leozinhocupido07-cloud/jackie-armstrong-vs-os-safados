@@ -6,7 +6,7 @@ const CHAVE_SAVE = 'jackie-save';
 const CHAVE_BACKUP = 'jackie-save-backup';
 
 JACKIE.save = {
-  VERSAO: 6,
+  VERSAO: 7,
   somenteLeitura: false,   // true se o save veio de um jogo mais novo: não sobrescrever
   // cada função leva o save da versão N para a N+1
   MIGRACOES: {
@@ -25,6 +25,8 @@ JACKIE.save = {
         coracoes: G.nivel * (visto - 1) + G.fase * ((s.fase || 1) - 1) + G.ondas5 * Math.floor((s.recorde || 0) / 5),
         baus: baus.filter(r => r.id !== 'lendario').length, bausLendarios: baus.filter(r => r.id === 'lendario').length };
     },
+    // v7: volume da música e dos efeitos
+    6: s => ({ ...s, versao: 7, som: { musica: 70, efeitos: 70, mudo: false } }),
   },
   // confere cada campo; o que estiver estranho volta ao valor padrão
   limpar(s) {
@@ -52,6 +54,9 @@ JACKIE.save = {
     for (const k of ['onda', 'combo', 'pts', 'serie', 'melhor']) out.diario[k] = lim(di[k], 0, 1e9);
     if (/^\d{4}-\d\d-\d\d$/.test(di.data)) out.diario.data = di.data;
     out.diario.fim = di.fim === true;
+    const vol = obj(s.som);
+    for (const k of ['musica', 'efeitos']) if (Number.isFinite(vol[k])) out.som[k] = lim(vol[k], 0, 100);
+    out.som.mudo = vol.mudo === true;
     const up = s.up && typeof s.up === 'object' ? s.up : {};
     for (const lista of Object.values(JACKIE.dados.melhorias)) {
       for (const m of lista) if (up[m.id] > 0) out.up[m.id] = lim(up[m.id], 0, m.max);
@@ -66,6 +71,7 @@ const novoSave = () => ({ versao: JACKIE.save.VERSAO, dinheiro: 0, fragmentos: 0
   est: { foras: 0, cabecas: 0, chefes: 0, limpos: 0, elites: 0, evolucoes: 0, desafios: 0, zerou: 0 },
   zerouCom: {}, conq: {},
   diario: { data: '', onda: 0, combo: 0, pts: 0, fim: false, serie: 0, melhor: 0 },
+  som: { musica: 70, efeitos: 70, mudo: false },
   up: {} });
 
 function guardarBackup(bruto) {

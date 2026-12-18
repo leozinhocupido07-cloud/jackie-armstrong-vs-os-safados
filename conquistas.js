@@ -56,7 +56,7 @@ function avisar(a) { AVISOS.push(a); }
 function desenharAvisos() {
   const a = AVISOS[0];
   if (!a) return;
-  if (!a.t0) { a.t0 = relogio; sequencia([784, 988, 1175, 1568], 0.07, 'triangle', 0.08); }
+  if (!a.t0) { a.t0 = relogio; tocar('conquista'); }
   const t = (relogio - a.t0) / 1000;
   if (t > 3.6) { AVISOS.shift(); return; }
   const k = t < 0.3 ? t / 0.3 : t > 3.3 ? (3.6 - t) / 0.3 : 1, x = W - 350 * (1 - Math.pow(1 - k, 3));

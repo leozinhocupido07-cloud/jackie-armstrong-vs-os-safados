@@ -27,6 +27,7 @@ function agirComum(e, dt) {
     const ciclo = TEMPO_PULO + TEMPO_CHAO;
     if (e.relogio >= ciclo) { e.relogio -= ciclo; e.vx = (e.r() - 0.5) * 1.5; }
     const u = (e.relogio - TEMPO_CHAO) / TEMPO_PULO;
+    if (u > 0 && !e.pulo) tocar('pulo', { vol: 1.2 - e.z });
     e.pulo = u > 0 ? 4 * ALTURA_PULO * u * (1 - u) : 0;
     return u > 0 ? 1.5 : 0.1;
   }
@@ -37,7 +38,7 @@ function agirComum(e, dt) {
     if (e.relogio > 2.3) {
       e.relogio = 0; e.beijos++; e.pose = 0.55;
       lancar(e, 'beijo');
-      som(1100, 0.12, 'sine', 0.05, 1.6);
+      tocar('beijo');
     }
     return 0.12;
   }

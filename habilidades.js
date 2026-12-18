@@ -15,20 +15,20 @@ function usarQ() {
   if (id === 'bloquear') {
     J.bloqueio += Math.round(v);
     J.grito = 'CONTATO BLOQUEADO!'; J.gritoTempo = 1.2;
-    sequencia([330, 247], 0.08, 'triangle', 0.1);
+    tocar('q_bloquear');
   } else if (id === 'ligacao') {
     for (const e of J.inimigos) if (!e.fora && e.proj !== 'caixa') e.atordoado = v;
     J.ligacaoT = 1.8;
-    sequencia([880, 0, 880, 0, 880, 0, 880], 0.07, 'square', 0.05);
+    tocar('q_ligacao');
     soltarPiada('Atende, Jackie... é a Antonella. De novo.');
   } else if (id === 'furia') {
     J.furia = v; J.recarregando = 0; J.municao = J.s.pente;
     J.grito = 'FÚRIA DO SOLTEIRO!'; J.gritoTempo = 1.2;
-    sequencia([196, 262, 392, 523], 0.06, 'sawtooth', 0.08);
+    tocar('q_furia');
   } else if (id === 'oculos') {
     J.oculos = v;
     J.grito = 'ÓCULOS ESCUROS!'; J.gritoTempo = 1.2;
-    sequencia([660, 880, 1320], 0.06, 'triangle', 0.09);
+    tocar('q_oculos');
   } else if (id === 'visualizou') {
     for (const e of J.inimigos) {
       if (e.fora || e.proj === 'caixa') continue;
@@ -36,12 +36,12 @@ function usarQ() {
       e.z = Math.min(1, e.z + (e.chefe ? 0.04 : 0.15));
     }
     J.grito = 'VISUALIZOU ✓✓'; J.gritoTempo = 1.4;
-    sequencia([1200, 900], 0.1, 'sine', 0.1);
+    tocar('q_visualizou');
     soltarPiada('Visualizou às 14:32. Sem resposta. Que paz.');
   } else if (id === 'granada') {
     const m = alvoMira();
     J.granada = { x: m.x, y: m.y, t: 0.55, total: 0.55 };
-    som(300, 0.3, 'sine', 0.1, 2);
+    tocar('q_granada');
   }
 }
 
@@ -49,13 +49,13 @@ function levarBeijo(dano) {   // devolve true se o Bloquear Contato segurou o be
   if (J.bloqueio > 0) {
     J.bloqueio--;
     texto3d(W / 2, 430, 'BLOQUEADO!', '#b9a2ff', 34);
-    som(500, 0.12, 'triangle', 0.1, 0.5);
+    tocar('bloqueado');
     return true;
   }
   if (carta('blindado') && J.blindT <= 0) {
     J.blindT = 12;
     texto3d(W / 2, 430, 'CORAÇÃO BLINDADO!', '#ffcf4d', 34);
-    som(700, 0.2, 'triangle', 0.1, 0.6);
+    tocar('blindado');
     return true;
   }
   J.vida -= dano;
@@ -68,8 +68,7 @@ function explodirGranada(g) {
   J.granada = null;
   abalar(0.5);
   J.efeitos.push({ tipo: 'explosao', x: g.x, y: g.y, vida: 0.25, r: 170 });
-  som(90, 0.5, 'sawtooth', 0.16, 0.3);
-  sequencia([1568, 1319, 1047, 1760], 0.04, 'triangle', 0.08);
+  tocar('confete');
   const cores = ['#a24bff', '#f0a6ff', '#fff', '#ffd86b', '#7b4dff', '#ff8cf5'];
   for (let i = 0; i < 40 && J.efeitos.length < 280; i++) {
     const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 380;
@@ -98,10 +97,10 @@ function atualizarHabilidades(dt) {
   if (J.lentidao > 0) {
     J.btAtivo = true;
     J.batida -= dt;
-    if (J.batida <= 0) { som(55, 0.3, 'sine', 0.18, 0.5); J.batida = 0.75; }
+    if (J.batida <= 0) { tocar('bt_batida'); J.batida = 0.75; }
   } else if (J.btAtivo) {
     J.btAtivo = false;
-    som(1400, 0.35, 'sine', 0.07, 0.2);
+    tocar('bt_sai');
   }
 }
 

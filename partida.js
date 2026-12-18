@@ -146,7 +146,7 @@ function atualizar(dt) {
     J.chefePendente = null;
     criarInimigo(tipo);
     J.anuncio = tipo; J.anuncioTempo = 3.5;
-    som(70, 0.8, 'sawtooth', 0.12, 1.8);
+    somChefe(tipo);
   }
   J.anuncioTempo -= dt;
   J.proximo -= dt * ritmo;
@@ -180,7 +180,7 @@ function atualizar(dt) {
     if (e.z <= 0 && e.proj === 'caixa') e.fora = 9;
     else if (e.z <= 0) {
       J.dor = 0.4;
-      som(90, 0.35, 'sawtooth', 0.12, 0.5);
+      tocar('dor');
       if (e.chefe && !e.clone) {
         // chefe rouba um beijao e recua
         levarBeijo(e.tipo.rainha ? 60 : 45);
@@ -207,7 +207,8 @@ function atualizar(dt) {
     gravar();
     mouse.baixo = false;
     J.frase = sorteia(DERROTAS);
-    somDerrota();
+    calarMusica(4.4);
+    tocar('derrota');
     tela = 'derrota';
   } else if (!J.restantes && !J.chefePendente && !J.inimigos.length) {
     if (J.infinito) {
@@ -232,7 +233,8 @@ function atualizar(dt) {
       verificarConquistas();
       mouse.baixo = false;
       J.frase = sorteia(VITORIAS);
-      somVitoria();
+      calarMusica(2.2);
+      tocar('vitoria');
       tela = J.fase === TOTAL_FASES ? 'final' : 'vitoria';
     }
     gravar();

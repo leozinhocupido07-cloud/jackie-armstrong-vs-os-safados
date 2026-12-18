@@ -240,6 +240,20 @@ Com todos liberados, são 40% dos comuns. As ondas das fases 1 a 3 e a onda 1 s�
 
 **Conferido.** Robô nas 25 fases com as 6 armas e no infinito, antes e depois: duração e vida que sobra perto das anteriores, com mais variação da fase 20 em diante. Os novos estreiam na hora certa, o beijo estoura, a cabeça acompanha o pulo e o desafio do dia sai igual em saves diferentes.
 
+## 18. Plano 2.0, Etapa 8: som e música (18/12/2026)
+
+**Efeitos.** Os "bips" antigos viraram 77 efeitos próprios, calculados pelo ZzFX (MIT, em `lib/`). Tiro em camadas e recarga para cada arma, sons diferentes para acerto, cabeça, abate, moeda, cartas, baús por raridade, conquistas, habilidades e um toque de entrada para cada um dos dez chefes. Os repetidos variam de tom, e no Bullet Time tudo fica mais grave.
+
+**Músicas.** Seis trilhas em synthwave sombrio, compostas para o jogo: menu, cidade, cemitério, boate, igreja e chefe. Combo 5 acrescenta o arpejo e combo 15 a melodia; Bullet Time abafa e desacelera; pausa e cartas abafam; o chefe troca a trilha.
+
+**Volumes.** Música e efeitos separados, na pausa e no botão de alto-falante do menu. A tecla M desliga tudo. O save passou para a versão 7 e guarda os volumes; "apagar tudo" não mexe neles.
+
+**Para ouvir e ajustar.** Abra `sons.html`: toca cada som e música separadamente. Os valores ficam em `dados/sons.js` e `dados/musicas.js`.
+
+**Corrigido de passagem.** A explosão do lança-buquês ainda usava a largura antiga dos inimigos largos da Etapa 7.
+
+**Conferido.** Trocar os sons não mudou nenhum resultado do robô, na campanha e no infinito. Todos os efeitos e músicas foram gravados e medidos: nenhum mudo, nenhum estourado, nem com tudo em 100%. Se soa bem, só ouvindo.
+
 ---
 
 ## Arquivos do projeto
@@ -295,7 +309,14 @@ Com todos liberados, são 40% dos comuns. As ondas das fases 1 a 3 e a onda 1 s�
 | `arsenal.js` | arma escolhida, buquê, flecha que prende, sons e ícones das armas |
 | `cenario.js` | os quatro cenários |
 | `falas.js` | **todas as piadas do Jackie** (pode editar à vontade) |
-| `som.js` | sons e música |
+| `som.js` | liga o áudio e separa os canais de música e de efeitos |
+| `efeitos_som.js` | toca os efeitos (tiro, recarga, abate, raridade, chefe) |
+| `musica.js` | instrumentos e tocador das trilhas |
+| `volume.js` | controles de volume e a tela SOM |
+| `dados/sons.js` | **todos os efeitos sonoros** e o volume de cada um |
+| `dados/musicas.js` | notas, ritmo e velocidade das seis músicas |
+| `lib/zzfx.js` | calculadora de sons ZzFX (de terceiros, licença MIT) |
+| `sons.html` | página para ouvir cada som e música |
 | `assets/` | imagens recortadas do Jackie, Medusa, Dakry, Antonella e da Fusão |
 
 ## Controles
@@ -309,7 +330,7 @@ Com todos liberados, são 40% dos comuns. As ondas das fases 1 a 3 e a onda 1 s�
 | `Espaço` ou `E` | Bullet Time (quando a barra estiver cheia) |
 | `Q` | habilidade escolhida (libera no nível 3 do Jackie) |
 | `1` a `5` | escolher carta no modo infinito (`R` sorteia outras) |
-| `M` | ligar/desligar o som |
+| `M` | ligar/desligar todo o som (volumes na pausa e no menu) |
 | `F3` | mostrar/esconder o contador de FPS |
 | `Esc` | pausar |
 

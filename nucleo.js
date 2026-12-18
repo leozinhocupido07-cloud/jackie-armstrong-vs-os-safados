@@ -33,7 +33,7 @@ const precoDe = JACKIE.dados.precoDe;
 // ---------- estado ----------
 let tela = 'menu';
 let botoes = [];
-let mouse = { x: W / 2, y: H / 2, baixo: false, direito: false, toque: false };
+let mouse = { x: W / 2, y: H / 2, baixo: false, direito: false, toque: false, segura: false };
 let J = null;          // partida em andamento
 let aba = 'balas';
 let armaLoja = '';     // arma mostrada na aba ARMAS (vazio = a escolhida)
@@ -54,23 +54,25 @@ function posicao(ev) {
 // Sem isto a sniper não atiraria com o zoom ligado. ev.buttons diz quais botões estão apertados agora.
 function botoesDoMouse(ev) {
   mouse.direito = (ev.buttons & 2) !== 0;
+  mouse.segura = (ev.buttons & 1) !== 0;   // apertado em qualquer tela (baixo = atirando, só na partida)
   if (!(ev.buttons & 1)) mouse.baixo = false;
   else if (ev.button === 0 && tela === 'jogo') mouse.baixo = mouse.toque = true;   // toque: guarda o clique mais curto que um quadro
 }
 addEventListener('pointermove', ev => { posicao(ev); if (ev.button !== -1) botoesDoMouse(ev); });
 cv.addEventListener('pointerdown', ev => {
   posicao(ev);
-  if (!audio) try { audio = new AudioContext(); } catch (e) {}
+  ligarAudio();
   botoesDoMouse(ev);
   if (ev.button !== 0 || tela === 'jogo') return;
   const b = botoes.find(b => mouse.x > b.x && mouse.x < b.x + b.w && mouse.y > b.y && mouse.y < b.y + b.h);
-  if (b) { botoes = []; b.acao(); }
+  if (b) { botoes = []; if (!b.mudo) tocar('botao'); b.acao(); }
   else if (J && J.resIni !== undefined) J.resPula = true;   // clique fora dos botões pula a contagem
 });
-addEventListener('pointerup', botoesDoMouse);
-addEventListener('pointercancel', () => { mouse.baixo = mouse.direito = false; });
+addEventListener('pointerup', ev => { posicao(ev); botoesDoMouse(ev); });
+addEventListener('pointercancel', () => { mouse.baixo = mouse.direito = mouse.segura = false; });
 cv.addEventListener('contextmenu', ev => { ev.preventDefault(); if (tela === 'jogo' && !J.s.zoom) recarregar(); });   // na sniper o botão direito é o zoom
 addEventListener('keydown', ev => {
+  ligarAudio();
   if (tela === 'cartas') {   // 1 a 5 escolhe a carta, R sorteia outras
     if (ev.key >= '1' && ev.key <= '5') escolherCarta(+ev.key - 1);
     else if (ev.key === 'r' || ev.key === 'R') rerrolar();
@@ -79,14 +81,14 @@ addEventListener('keydown', ev => {
   if (ev.key === 'F3') { ev.preventDefault(); JACKIE.fps.alternar(); }
   if (ev.code === 'Space' || ev.key === 'e' || ev.key === 'E') { ev.preventDefault(); if (tela === 'jogo') usarHabilidade(); }
   if (ev.key === 'q' || ev.key === 'Q') { if (tela === 'jogo') usarQ(); }
-  if (ev.key === 'm' || ev.key === 'M') mudo = !mudo;
+  if (ev.key === 'm' || ev.key === 'M') alternarMudo();
   if (ev.key === 'r' || ev.key === 'R') { if (tela === 'jogo') recarregar(); }
   if (ev.key === 'Escape' || ev.key === 'p') {
     if (tela === 'jogo') { tela = 'pausa'; mouse.baixo = false; }
     else if (tela === 'pausa') tela = 'jogo';
   }
 });
-addEventListener('blur', () => { mouse.baixo = mouse.direito = false; if (tela === 'jogo') tela = 'pausa'; });
+addEventListener('blur', () => { mouse.baixo = mouse.direito = mouse.segura = false; if (tela === 'jogo') tela = 'pausa'; });
 
 function quadro(agora) {
   const dt = Math.min(0.05, (agora - relogio) / 1000 || 0);
@@ -94,8 +96,9 @@ function quadro(agora) {
   relogio = agora;
   if (tela === 'jogo') {
     if (J.parada > 0) J.parada -= dt; else atualizar(dt);   // parada = hitstop
-    tocarMusica(J.lentidao > 0);
   }
+  aquecerSons();
+  atualizarMusica();
   botoes = [];
   TELAS[tela]();
   desenharAvisos();

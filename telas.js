@@ -57,8 +57,10 @@ function telaMenu() {
   botao('ÁLBUM DE FORAS', 365, 441, 255, 54, () => tela = 'album', true, '#e06fb8');
   botao('CONQUISTAS', 100, 505, 255, 54, () => tela = 'conquistas', true, '#c9a13a');
   botao('APAGAR TUDO', 365, 505, 255, 54, () => {
-    if (confirm('Apagar todo o progresso? Melhorias, skins e conquistas somem.')) { save = novoSave(); gravar(); }
+    if (confirm('Apagar todo o progresso? Melhorias, skins e conquistas somem.')) { const s = save.som; save = novoSave(); save.som = s; gravar(); }
   }, true, '#5a2a7a');
+  botao('', W - 74, 18, 56, 56, () => tela = 'som');
+  icone(save.som.mudo ? 'somDesligado' : 'somLigado', W - 46, 46, 38);
   const selo = (x, y, t) => { circulo(x, y, 14, '#ff3b7a'); txt(t, x, y + 1, 14, '#fff'); };
   if (desafioValendo()) selo(351, 381, '!');
   if (bausParaAbrir()) selo(351, 445, Math.min(99, bausParaAbrir()));
@@ -118,7 +120,7 @@ function comprar(m, moeda, preco) {
   if (save[moeda] < preco) return;
   save[moeda] -= preco;
   save.up[m.id] = nivelComprado(m.id) + 1;
-  som(500, 0.2, 'triangle', 0.1, 2);
+  tocar('compra');
   gravar();
 }
 
@@ -207,13 +209,13 @@ function telaFinal() {
 function telaPausa() {
   desenharPartida();
   ret(0, 0, W, H, '#000b');
-  txt('PAUSADO', W / 2, 220, 54);
-  botao('CONTINUAR', W / 2 - 160, 300, 320, 60, () => tela = 'jogo');
-  botao(mudo ? 'LIGAR SOM' : 'DESLIGAR SOM', W / 2 - 160, 380, 320, 60, () => mudo = !mudo);
-  botao('SAIR PARA O MENU', W / 2 - 160, 460, 320, 60, () => { if (J.desafio) terminarDesafio(); gravar(); tela = 'menu'; });
+  txt('PAUSADO', W / 2, 150, 54);
+  botao('CONTINUAR', W / 2 - 160, 205, 320, 60, () => tela = 'jogo');
+  controlesDeSom(W / 2 - 250, 290, 500);
+  botao('SAIR PARA O MENU', W / 2 - 160, 495, 320, 56, () => { if (J.desafio) terminarDesafio(); gravar(); tela = 'menu'; });
 }
 
 const TELAS = {
   menu: telaMenu, fases: telaFases, fala: telaFala, loja: telaLoja, jogo: desenharPartida, preparo: telaPreparo,
-  pausa: telaPausa, vitoria: telaVitoria, derrota: telaDerrota, final: telaFinal, nivelUp: telaNivelUp,
+  pausa: telaPausa, som: telaSom, vitoria: telaVitoria, derrota: telaDerrota, final: telaFinal, nivelUp: telaNivelUp,
 };

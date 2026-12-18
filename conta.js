@@ -12,11 +12,10 @@ function ganharXP(q) {
   if (depois > antes && J && tela === 'jogo') {
     J.grito = 'NÍVEL ' + depois + '!';
     J.gritoTempo = 1.5;
-    somNivel();
+    tocar('nivel');
   }
 }
 
-const somNivel = () => sequencia([523, 659, 784, 1047, 1319, 1568], 0.08, 'square', 0.07);
 
 // em que nível uma recompensa libera (ou 0 se não existe na tabela)
 function nivelDaRecompensa(tipo, id) {
@@ -69,8 +68,8 @@ function seguirOuNivel(acao) {
   nivelTela = { nivel, lista, pagina: 0, coracoes };
   aposNivel = acao;
   tela = 'nivelUp';
-  somNivel();
-  somRaridade('epico');
+  abaixarMusica(1.2);
+  tocar('nivel');
 }
 
 const POR_PAGINA = 8;

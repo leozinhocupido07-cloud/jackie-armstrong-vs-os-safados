@@ -59,7 +59,7 @@ function atualizarCartas(dt) {
       const alvos = J.inimigos.filter(emJogo).sort((a, b) => a.z - b.z), grupo = carta('esquadrao');
       if (alvos.length) {
         J.droneT = 0.8;
-        som(1500, 0.05, 'triangle', 0.03, 0.4);
+        tocar('drone');
         const dano = J.s.danoBala * (0.8 + 0.6 * carta('drone')) * danoDaPartida();
         for (let i = 0; i < (grupo ? 3 : 1); i++) {
           const e = alvos[i % alvos.length];
@@ -77,7 +77,7 @@ function atualizarCartas(dt) {
   if (total) {
     if (J.coracoes < total) {
       J.coracaoT -= dt;
-      if (J.coracaoT <= 0) { J.coracoes++; J.coracaoT = tempoCoracao(); som(880, 0.1, 'sine', 0.06, 1.3); }
+      if (J.coracaoT <= 0) { J.coracoes++; J.coracaoT = tempoCoracao(); tocar('coracao_volta'); }
     } else J.coracaoT = tempoCoracao();
     for (const e of J.inimigos) {
       if (!J.coracoes) break;
@@ -85,7 +85,7 @@ function atualizarCartas(dt) {
       J.coracoes--;
       const c = centroDe(e);
       estilhacar(c.x, Math.min(H - 120, c.y), 10);
-      som(330, 0.2, 'triangle', 0.1, 1.8);
+      tocar('coracao_gasta');
       if (e.chefe && !e.clone) { ferir(e, e.max * 0.04); e.z = Math.max(e.z, 0.4); }
       else { e.escudo = false; ferir(e, e.hp + 1); }
     }
@@ -98,7 +98,7 @@ function atualizarCartas(dt) {
       J.fantasmaT = 11 - 2 * carta('fantasma');
       J.fantasmaV = 1;
       for (const e of perto) e.z = Math.min(1, e.z + (e.chefe ? 0.08 : 0.2 + 0.05 * carta('fantasma')));
-      sequencia([880, 740, 587], 0.12, 'sine', 0.08);
+      tocar('fantasma');
     }
   }
   J.fantasmaV -= dt;
@@ -107,7 +107,7 @@ function atualizarCartas(dt) {
     const alvos = J.raioT <= 0 ? J.inimigos.filter(emJogo).sort((a, b) => a.z - b.z).slice(0, 4) : [];
     if (alvos.length) {
       J.raioT = 1.1;
-      som(90, 0.25, 'sawtooth', 0.07, 0.5);
+      tocar('raio');
       for (const e of alvos) {
         const c = centroDe(e);
         tracar({ x: c.x + 40, y: 0 }, c, '#e58bff', 0.2);
