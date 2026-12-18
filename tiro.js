@@ -23,21 +23,26 @@ function texto3d(x, y, t, cor, tam = 22) {
   J.efeitos.push({ tipo: 'texto', x, y, t, cor, tam, vida: 0.8 });
 }
 
-function ferir(e, dano) {
+// cat: 'normal' | 'cabeca' | 'critico' (só muda o número de dano mostrado); ponto: onde mostrar o número
+function ferir(e, dano, cat = 'normal', ponto = null, rotulo = '') {
   if (e.fora) return;
   if (e.escudo) { if (Math.random() < 0.15) texto3d(mouse.x, mouse.y, 'IMUNE', '#dcb8ff'); return; }
   e.semLevar = 0;
   e.hp -= dano;
-  e.atingido = 0.08;
+  e.atingido = 0.1;
+  const p = projetar(e);
+  if (e.proj !== 'caixa') {
+    numeroDano(ponto ? ponto.x : p.x, ponto ? ponto.y - 14 : p.topo + (p.pe - p.topo) * 0.25, dano, cat, rotulo);
+    if (!e.proj) e.z = Math.min(1, e.z + (e.chefe ? 0.003 : 0.012));   // leva um tranco para trás
+  }
   if (e.hp > 0) return;
   e.fora = 0.001;
-  const p = projetar(e);
   if (e.proj === 'caixa') { e.fora = 0.6; estilhacar(p.x, p.pe - 100 * p.esc, 14); ativarPoder(e.poder); return; }
   if (e.proj || e.clone) { e.fora = 0.6; som(700, 0.1, 'triangle', 0.06, 0.4); return; }
   J.abates++;
   contarCombo(e);
   estilhacar(p.x, (p.topo + p.pe) / 2, e.chefe ? 60 : J.infinito ? 12 : 7);
-  if (e.chefe) J.tremor = 0.6;
+  if (e.chefe) { abalar(0.6); parar(0.08); }
   carregarHabilidade(e.chefe ? JACKIE.dados.habilidades.bulletTime.cargaChefe : JACKIE.dados.habilidades.bulletTime.cargaAbate);
   if (e.chefe) {
     // some junto com o chefe tudo que era dele
@@ -48,11 +53,11 @@ function ferir(e, dano) {
   if (J.infinito) {
     const f = (e.chefe ? 30 : 1) * multiplicador();
     J.ganhoF += f; save.fragmentos += f;
-    texto3d(p.x, p.topo - 20, '+' + f + ' ✦', '#c58bff');
+    soltarMoedas(p.x, (p.topo + p.pe) / 2, f, 'F');
   } else {
     const d = (e.chefe ? 150 + J.fase * 40 : 8 + J.fase * 2);
     J.ganhoD += d; save.dinheiro += d;
-    texto3d(p.x, p.topo - 20, '+$' + d, '#e3c9ff');
+    soltarMoedas(p.x, (p.topo + p.pe) / 2, d, 'D');
   }
 }
 
@@ -74,20 +79,24 @@ function atirar() {
   const alvos = J.inimigos.filter(e => !e.fora && naMira(e, s.calibre, tiro))
     .sort((a, b) => a.z - b.z).slice(0, s.perfura);
   J.efeitos.push({ tipo: 'faisca', x: tiro.x, y: tiro.y, vida: 0.12 });
+  let cabecaNoTiro = false;
   for (const e of alvos) {
-    let d = s.dano * (J.triplo > 0 ? 3 : 1);
-    if (rndTiro() < 0.08 * nivel('conhecimento')) {
-      d *= 3;
-      texto3d(tiro.x, tiro.y, 'FORA!', '#f0a6ff', 28);
-    }
+    let d = s.dano * (J.triplo > 0 ? 3 : 1), cat = 'normal', rotulo = '', critico = false;
+    if (rndTiro() < 0.08 * nivel('conhecimento')) { d *= 3; critico = true; cat = 'critico'; rotulo = 'FORA!'; }
     if (naCabeca(e, tiro)) {
       d *= 2.2;
-      if (!e.escudo) { texto3d(tiro.x, tiro.y - 18, 'NA CABEÇA!', '#ff8cf5', 24); somCabeca(); }
+      if (!e.escudo) {
+        if (!critico) { cat = 'cabeca'; rotulo = 'NA CABEÇA!'; } else rotulo = 'FORA NA CABEÇA!';
+        somCabeca(); J.cabecas++; cabecaNoTiro = true;
+        if (critico) parar(0.04);
+      }
     }
     if (nivel('morte')) e.lento = 0.5 + 0.35 * nivel('morte');
-    ferir(e, d);
+    ferir(e, d, cat, tiro, rotulo);
   }
   if (!alvos.length) return;
+  marcarAcerto(cabecaNoTiro);
+  abalar(cabecaNoTiro ? 0.09 : 0.05);
   const centro = alvos[0], c = projetar(centro);
   const outros = J.inimigos.filter(e => !e.fora && !alvos.includes(e));
   if (nivel('sangue') && rndTiro() < 0.3) {

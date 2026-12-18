@@ -8,6 +8,7 @@ function desenharPartida() {
   [...J.inimigos].sort((a, b) => b.z - a.z).forEach(desenharInimigo);
   for (const f of J.efeitos) {
     if (f.tipo === 'texto') txt(f.t, f.x, f.y, f.tam, f.cor);
+    else if (f.tipo === 'dano') desenharDano(f);
     else if (f.tipo === 'partido') {
       coracao(f.x, f.y, 18, '#b14dff');
       ctx.strokeStyle = '#1c1626'; ctx.lineWidth = 4;
@@ -23,6 +24,7 @@ function desenharPartida() {
     }
   }
   ctx.restore();
+  desenharMoedas();
   if (J.lentidao > 0) ret(0, 0, W, H, 'rgba(110,60,220,0.22)');
   desenharM16(ctx, alvoMira(), J.flash, J.recarregando ? Math.sin(Math.PI * (1 - J.recarregando / J.s.recarga)) : 0);
   if (J.clarao > 0) ret(0, 0, W, H, `rgba(255,255,255,${Math.min(0.96, J.clarao)})`);
@@ -34,7 +36,7 @@ function desenharPartida() {
   ret(34, 52, 272 * Math.max(0, J.vida) / 100, 16, '#b14dff');
   caixa(W - 320, 20, 300, 62, '#000a', '#a24bff');
   txt(J.infinito ? 'MODO INFINITO · onda ' + J.onda : `FASE ${J.fase}/${TOTAL_FASES} · ${NOMES_FASE[J.fase - 1]}`, W - 170, 38, 18);
-  txt(J.infinito ? `✦ ${save.fragmentos} fragmentos` : `$ ${save.dinheiro}`, W - 170, 62, 18, J.infinito ? '#c58bff' : '#e3c9ff');
+  txt(J.infinito ? `✦ ${Math.round(J.exibF)} fragmentos` : `$ ${Math.round(J.exibD)}`, W - 170, 62, J.bump > 0 ? 22 : 18, J.infinito ? '#c58bff' : '#e3c9ff');
   caixa(W - 220, H - 80, 200, 60, '#000a', '#888');
   txt(J.recarregando ? 'RECARREGANDO' : `${J.municao} / ${J.s.pente}`, W - 120, H - 50, J.recarregando ? 20 : 28);
   txt('clique: atirar · Espaço: câmera lenta · R: recarregar · M: som · Esc: pausar', 20, H - 22, 15, '#aaa', 'left', 'normal');
@@ -62,9 +64,12 @@ function desenharPartida() {
     txt(`${J.combo} COMBO`, W - 150, 150, 34 * pulo, '#f0a6ff');
     if (J.infinito) txt(`✦ x${multiplicador()}`, W - 150, 188, 24, '#dcb8ff');
     ret(W - 230, 210, 160 * Math.max(0, J.comboTempo / 2.6), 7, '#d63dff');
+  } else if (J.comboPerdidoT > 0) {
+    txt('COMBO PERDIDO', W - 150, 150, 22, `rgba(190,170,220,${Math.min(1, J.comboPerdidoT)})`);
   }
+  if (J.pontos > 0) txt(`${J.pontos} pts`, W - 150, J.combo >= 3 ? 236 : 126, 18, '#b9a2dd');
   [[J.furia, 'FÚRIA'], [J.triplo, 'DANO x3']].filter(x => x[0] > 0)
-    .forEach(([t, nome], i) => txt(`${nome} ${Math.ceil(t)}s`, W - 150, 245 + i * 32, 24, '#ff8cf5'));
+    .forEach(([t, nome], i) => txt(`${nome} ${Math.ceil(t)}s`, W - 150, 272 + i * 32, 24, '#ff8cf5'));
   if (J.gritoTempo > 0) {
     ctx.lineWidth = 8; ctx.strokeStyle = '#2a0845';
     const tam = 52 + Math.max(0, J.gritoTempo - 1) * 90;
@@ -82,4 +87,5 @@ function desenharPartida() {
     ctx.lineTo(m.x + dx * 14, m.y + dy * 14);
   }
   ctx.stroke();
+  desenharMarcador();
 }

@@ -14,7 +14,9 @@ function contarCombo(e) {
   J.combo++;
   J.comboTempo = 2.6;
   save.recordeCombo = Math.max(save.recordeCombo || 0, J.combo);
-  som(420 + Math.min(J.combo, 40) * 22, 0.14, 'triangle', 0.08, 0.5);
+  J.maiorCombo = Math.max(J.maiorCombo, J.combo);
+  J.pontos += (e.chefe ? 10 : 1) * 10 * multiplicador();   // campanha e infinito: só pontos, sem dinheiro extra
+  somAbate(J.combo);
   if (J.combo % 10 === 0) {
     const grito = ['BOA!', 'INSANO!', 'MONSTRO!', 'SOLTEIRÃO!', 'LENDÁRIO!'][Math.min(4, J.combo / 10 - 1)];
     J.grito = `${grito}  x${J.combo}`;

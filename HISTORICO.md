@@ -131,6 +131,22 @@ Nada mudou para quem joga. A arrumação serve para as próximas etapas (armas, 
 
 ---
 
+## 12. Plano 2.0, Etapa 2: "suco" (18/12/2026)
+
+Cada ação agora tem retorno imediato, nos dois modos. Dificuldade, save e semente não mudaram.
+
+- **Número de dano** em todo acerto (normal, na cabeça em rosa, crítico em dourado com "FORA!"), saltando e sumindo.
+- **Marcador de acerto** (um X na mira) com "tic"; na cabeça o X é maior e vem com um "TOC" grave.
+- **Hitstop**: o jogo congela 80 ms ao derrubar um chefe e 40 ms numa cabeça crítica.
+- Inimigo piscando e levando um tranco para trás ao ser atingido. Tremor de tela proporcional (tiro leve, cabeça média, chefe e bomba fortes).
+- **Moedas e fragmentos** saem do inimigo e voam até o contador, com um "plin" que sobe de tom em sequência. O contador **gira** em vez de pular. O ganho real é salvo na hora; só o número na tela acompanha as moedas.
+- **Combo na campanha**: agora há pontos (placar no HUD e no resultado, sem dinheiro extra). O som de abate sobe por uma escala musical; ao perder um combo de 5 ou mais toca um vidro quebrando baixinho e aparece "COMBO PERDIDO".
+- **Tela de resultado** conta linha por linha (foras, tiros na cabeça, maior combo, pontos, ganho) com som a cada linha e um "ding" no fim. Clicar fora dos botões pula a contagem.
+- **Raridades** definidas em `dados/raridades.js` com o brilho pronto em `suco.js` (raro azul, épico roxo pulsando com partículas, lendário dourado com raios e tremor). Ainda não aparecem no jogo: entram com cartas, baús e skins.
+- Testado: sem erros no console; um robô mostrou a mesma curva de dificuldade (fases 1 a 7 vencidas, 9 perdida, infinito até a onda 6); mesma semente com tiros dá o mesmo resultado; o pior quadro (30 inimigos, 20 números, 40 moedas) desenha em menos de 1 ms.
+
+---
+
 ## Arquivos do projeto
 
 | Arquivo | O que tem |
@@ -140,6 +156,8 @@ Nada mudou para quem joga. A arrumação serve para as próximas etapas (armas, 
 | `dados/melhorias.js` | lista de melhorias da loja e a fórmula de preço |
 | `dados/armas.js` | valores-base das armas (hoje só a M16) |
 | `dados/habilidades.js` | duração e carga da câmera lenta |
+| `dados/raridades.js` | as quatro raridades (Comum, Raro, Épico, Lendário), cores e chance nos baús |
+| `suco.js` | números de dano, marcador de acerto, hitstop, moedas voando, resultado contando, brilho de raridade, sons de combo |
 | `save.js` | progresso salvo, com versão, migração e cópia de segurança |
 | `nucleo.js` | constantes, imagens, estado global, mouse/teclado e laço principal |
 | `desenho.js` | funções de desenho usadas por todas as telas |

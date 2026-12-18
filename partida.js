@@ -25,6 +25,10 @@ function iniciar(fase, infinito, semente = JACKIE.semente()) {
     inimigos: [], efeitos: [], clarao: 0, piada: '', piadaTempo: 0, anuncio: null, anuncioTempo: 0, restantes: 0, proximo: 0.8,
     combo: 0, comboTempo: 0, grito: '', gritoTempo: 0, tremor: 0, furia: 0, triplo: 0, caixaTempo: 7,
     abates: 0, ganhoD: 0, ganhoF: 0, flash: 0, dor: 0, aviso: 0,
+    // suco (suco.js)
+    parada: 0, marcadorT: 0, marcadorG: false, moedas: [], pendD: 0, pendF: 0, exibD: save.dinheiro, exibF: save.fragmentos,
+    plinT: 0, plinTom: 0, bump: 0, pontos: 0, cabecas: 0, maiorCombo: 0, comboPerdidoT: 0,
+    resSomN: 0, resDing: false, resPula: false,
   };
   prepararOnda();
   tela = 'jogo';
@@ -88,7 +92,8 @@ function atualizar(dt) {
   J.clarao -= dt;
   J.piadaTempo -= dt;
   J.comboTempo -= dt;
-  if (J.comboTempo <= 0) J.combo = 0;
+  if (J.comboTempo <= 0 && J.combo) perderCombo();
+  atualizarSuco(dt);
   J.gritoTempo -= dt;
   J.tremor -= dt;
   J.furia -= dt;
@@ -143,12 +148,12 @@ function atualizar(dt) {
       if (e.chefe && !e.clone) {
         // chefe rouba um beijao e recua
         J.vida -= e.tipo.rainha ? 60 : 45;
-        J.combo = 0;
+        perderCombo();
         e.z = 0.7; e.modo = 'parado'; e.t = 1.5;
       } else {
         e.fora = 9;
         J.vida -= e.proj ? 10 : J.infinito ? 10 : 20;
-        J.combo = 0;
+        perderCombo();
       }
     }
   }
@@ -156,6 +161,7 @@ function atualizar(dt) {
   for (const f of J.efeitos) {
     f.vida -= dt;
     if (f.tipo === 'texto' || f.tipo === 'partido') f.y -= 50 * dt;
+    else if (f.tipo === 'dano') f.y -= 70 * dt;
     else if (f.tipo === 'estilhaco') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 700 * dt; }
   }
   J.efeitos = J.efeitos.filter(f => f.vida > 0);

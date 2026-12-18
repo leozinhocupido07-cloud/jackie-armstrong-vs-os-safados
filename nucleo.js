@@ -57,6 +57,7 @@ cv.addEventListener('pointerdown', ev => {
   if (tela === 'jogo') { mouse.baixo = true; return; }
   const b = botoes.find(b => mouse.x > b.x && mouse.x < b.x + b.w && mouse.y > b.y && mouse.y < b.y + b.h);
   if (b) { botoes = []; b.acao(); }
+  else if (J && J.resIni !== undefined) J.resPula = true;   // clique fora dos botões pula a contagem
 });
 addEventListener('pointerup', () => mouse.baixo = false);
 cv.addEventListener('contextmenu', ev => { ev.preventDefault(); if (tela === 'jogo') recarregar(); });
@@ -76,7 +77,10 @@ function quadro(agora) {
   const dt = Math.min(0.05, (agora - relogio) / 1000 || 0);
   JACKIE.fps.quadro((agora - relogio) / 1000);
   relogio = agora;
-  if (tela === 'jogo') { atualizar(dt); tocarMusica(J.lentidao > 0); }
+  if (tela === 'jogo') {
+    if (J.parada > 0) J.parada -= dt; else atualizar(dt);   // parada = hitstop
+    tocarMusica(J.lentidao > 0);
+  }
   botoes = [];
   TELAS[tela]();
   if (JACKIE.fps.ligado) { ret(W - 96, H - 30, 90, 24, '#000a'); txt(`${JACKIE.fps.valor} FPS`, W - 51, H - 18, 15, '#9fffb0'); }

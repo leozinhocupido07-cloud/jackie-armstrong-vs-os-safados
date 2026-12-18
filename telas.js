@@ -83,27 +83,35 @@ function telaResultado(titulo, cor, fala) {
   txt(titulo, 850, 150, 46, cor);
   caixa(520, 220, 660, 130, '#000c', '#a24bff');
   quebrar(fala, 550, 265, 600, 26, '#fff');
-  txt(J.infinito ? `onda ${J.onda} · ${J.abates} foras · +${J.ganhoF} ✦` : `${J.abates} foras · +$${J.ganhoD}`, 850, 395, 24, '#ddd');
+  if (J.resIni === undefined) J.resIni = relogio;
+  desenharContagem([
+    ...(J.infinito ? [['ONDA', J.onda, '', '#e3c9ff']] : []),
+    ['FORAS', J.abates, '', '#e3c9ff'],
+    ['NA CABEÇA', J.cabecas, '', '#ff8cf5'],
+    ['MAIOR COMBO', J.maiorCombo, 'x', '#f0a6ff'],
+    ['PONTOS', J.pontos, '', '#e3c9ff'],
+    J.infinito ? ['FRAGMENTOS', J.ganhoF, '+✦ ', '#c58bff'] : ['DINHEIRO', J.ganhoD, '+$', '#e3c9ff'],
+  ], 550, 375);
 }
 
 function telaVitoria() {
   telaResultado('FASE LIMPA!', '#e3c9ff', J.frase);
-  botao('PRÓXIMA FASE', 520, 450, 320, 64, () => briefing(J.fase + 1));
-  botao('MELHORIAS', 860, 450, 320, 64, () => irLoja('vitoria'));
-  botao('MENU', 520, 536, 660, 48, () => tela = 'menu');
+  botao('PRÓXIMA FASE', 520, 490, 320, 64, () => briefing(J.fase + 1));
+  botao('MELHORIAS', 860, 490, 320, 64, () => irLoja('vitoria'));
+  botao('MENU', 520, 570, 660, 48, () => tela = 'menu');
 }
 
 function telaDerrota() {
   telaResultado('VOCÊ CASOU!', '#b14dff', J.frase);
-  botao('TENTAR DE NOVO', 520, 450, 320, 64, () => iniciar(J.fase, J.infinito));
-  botao('MELHORIAS', 860, 450, 320, 64, () => irLoja('derrota'));
-  botao('MENU', 520, 536, 660, 48, () => tela = 'menu');
+  botao('TENTAR DE NOVO', 520, 490, 320, 64, () => iniciar(J.fase, J.infinito));
+  botao('MELHORIAS', 860, 490, 320, 64, () => irLoja('derrota'));
+  botao('MENU', 520, 570, 660, 48, () => tela = 'menu');
 }
 
 function telaFinal() {
   telaResultado('SOLTEIRO PRA SEMPRE', '#f0a6ff', 'Vinte e cinco fases e nenhuma aliança. Ninguém segura Jackie Armstrong.');
-  botao('MODO INFINITO', 520, 450, 660, 64, () => iniciar(1, true));
-  botao('MENU', 520, 536, 660, 48, () => tela = 'menu');
+  botao('MODO INFINITO', 520, 490, 660, 64, () => iniciar(1, true));
+  botao('MENU', 520, 570, 660, 48, () => tela = 'menu');
 }
 
 function telaPausa() {
