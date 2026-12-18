@@ -30,7 +30,7 @@ function verificarConquistas() {
   for (const [id, s] of Object.entries(SKINS)) {
     if (s.ganha && !save.skins[id] && TOTAIS[s.ganha.de]() >= s.ganha.meta) {
       save.skins[id] = true;
-      novas.push({ titulo: 'SKIN EXCLUSIVA!', nome: s.nome, icone: '🎁', cor: JACKIE.dados.raridades[s.rar].cor });
+      novas.push({ titulo: 'SKIN EXCLUSIVA!', nome: s.nome, icone: 'bau', cor: JACKIE.dados.raridades[s.rar].cor });
     }
   }
   for (const c of CONQUISTAS) {
@@ -44,7 +44,7 @@ function verificarConquistas() {
   }
   if (!novas.length) return;
   gravar();
-  if (novas.length > 3) avisar({ titulo: 'CONQUISTAS', nome: `${novas.length} prêmios de uma vez!`, icone: '🏅', cor: '#ffcf4d', extra: 'veja no menu' });
+  if (novas.length > 3) avisar({ titulo: 'CONQUISTAS', nome: `${novas.length} prêmios de uma vez!`, icone: 'medalha', cor: '#ffcf4d', extra: 'veja no menu' });
   else novas.forEach(avisar);
 }
 
@@ -61,7 +61,7 @@ function desenharAvisos() {
   if (t > 3.6) { AVISOS.shift(); return; }
   const k = t < 0.3 ? t / 0.3 : t > 3.3 ? (3.6 - t) / 0.3 : 1, x = W - 350 * (1 - Math.pow(1 - k, 3));
   caixa(x, 430, 335, 74, '#120a20f2', a.cor);
-  txt(a.icone, x + 38, 468, 34, '#fff');
+  icone(a.icone, x + 38, 467, 50);
   txt(a.titulo, x + 72, 448, 13, a.cor, 'left');
   txt(a.nome, x + 72, 470, 18, '#fff', 'left');
   if (a.extra) txt(a.extra, x + 72, 491, 14, '#ff9bc8', 'left');

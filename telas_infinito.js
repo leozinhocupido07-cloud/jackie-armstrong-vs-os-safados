@@ -28,16 +28,12 @@ function desenharCarta(id, x, y, virada, nivelMostrado, acao, rodape = '') {
   ctx.scale(Math.max(0.02, Math.abs(Math.cos((1 - virada) * Math.PI))) * k, k);
   ctx.translate(-cx, -(y + CARTA_H / 2));
   if (virada < 0.5) {
-    caixa(x, y, CARTA_W, CARTA_H, '#2a0f45', '#b14dff');
+    moldura(x, y, CARTA_W, CARTA_H, '#b14dff', 2, '#2a0f45');
     coracao(cx, y + CARTA_H / 2, 50, '#5b2a86'); coracao(cx, y + CARTA_H / 2, 34, '#b14dff');
   } else {
-    if (c.maldita) {
-      ctx.shadowColor = cor; ctx.shadowBlur = 16 + Math.sin(relogio / 150) * 8;
-      caixa(x, y, CARTA_W, CARTA_H, '#240a12', cor); ctx.shadowBlur = 0;
-      ctx.lineWidth = 5; ctx.stroke();
-    } else desenharRaridade(x, y, CARTA_W, CARTA_H, c.rar, relogio / 1000);
+    desenharRaridade(x, y, CARTA_W, CARTA_H, c.maldita ? 'maldita' : c.rar, relogio / 1000);
     txt(c.maldita ? 'AMALDIÇOADA' : c.par ? 'EVOLUÇÃO' : r.nome.toUpperCase(), cx, y + 24, 14, cor);
-    txt(c.icone, cx, y + 80, 56, '#fff');
+    icone(c.icone, cx, y + 80, 78);
     const l = quebrarCentro(c.nome, cx, y + 138, CARTA_W - 24, 20, '#fff');
     const d = quebrarCentro(c.desc, cx, y + 148 + l * 25, CARTA_W - 28, 15, '#dcd0f0', 'normal');
     if (c.custo) quebrarCentro(c.custo, cx, y + 160 + l * 25 + d * 19, CARTA_W - 28, 15, '#ff8a96');
@@ -117,7 +113,7 @@ function desenharBuild(x, y, porLinha, tam = 34) {
   Object.keys(J.cartas).filter(id => id !== 'cura').forEach((id, i) => {
     const c = CARTAS[id], bx = x + (i % porLinha) * (tam + 6), by = y + Math.floor(i / porLinha) * (tam + 6);
     caixa(bx, by, tam, tam, '#150d24cc', c.maldita ? '#ff3b4e' : JACKIE.dados.raridades[c.rar].cor);
-    txt(c.icone, bx + tam / 2, by + tam / 2 + 1, tam * 0.55, '#fff');
+    icone(c.icone, bx + tam / 2, by + tam / 2, tam * 0.82);
     if (J.cartas[id] > 1) { circulo(bx + tam - 4, by + tam - 4, 8, '#2a0845'); txt(J.cartas[id], bx + tam - 4, by + tam - 3, 11, '#fff'); }
   });
 }
@@ -128,7 +124,7 @@ function desenharHudCartas() {
   ret(70, 94, 250, 9, '#333');
   ret(70, 94, 250 * Math.min(1, J.xpRun / xpParaNivel(J.nivelRun)), 9, '#9dffcf');
   txt(`🍺 ${J.gorjetas}`, 24, 124, 16, '#ffd86b', 'left');
-  if (carta('blindado') && J.blindT <= 0) txt('💟 escudo pronto', 90, 124, 14, '#ffcf4d', 'left');
+  if (carta('blindado') && J.blindT <= 0) { icone('blindado', 98, 124, 20); txt('escudo pronto', 112, 124, 14, '#ffcf4d', 'left'); };
   desenharBuild(22, 142, 7);
 }
 
@@ -136,26 +132,13 @@ function desenharHudCartas() {
 let voltarDaArvore = 'menu';
 function irArvore(origem) { voltarDaArvore = origem; tela = 'arvore'; }
 
-function galho(x0, y0, x1, y1, aceso, larg) {
-  for (const [cor, l] of aceso ? [['rgba(177,77,255,0.35)', larg + 12], ['#c58bff', larg]] : [['#2f2340', larg]]) {
-    ctx.strokeStyle = cor; ctx.lineWidth = l; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.bezierCurveTo(x0, y0 - 70, x1, y1 + 80, x1, y1); ctx.stroke();
-  }
-}
-
 function telaArvore() {
   fundo();
   ret(0, 0, W, H, 'rgba(8,3,18,0.82)');
   txt('ÁRVORE PARANORMAL', W / 2, 45, 40, '#c58bff');
   txt(`✦ ${save.fragmentos} fragmentos`, W / 2, 86, 24, '#e9dcff');
   txt('Vale para sempre, só no modo infinito.', W / 2, 114, 15, '#9a88bb', 'center', 'normal');
-  // tronco
-  ctx.fillStyle = '#2f2340';
-  ctx.beginPath(); ctx.moveTo(590, 622); ctx.quadraticCurveTo(620, 590, 618, 545); ctx.lineTo(662, 545); ctx.quadraticCurveTo(660, 590, 690, 622); ctx.fill();
-  for (const [id, n] of Object.entries(ARVORE)) {
-    const de = n.pede ? ARVORE[n.pede] : { x: W / 2, y: 552 };
-    galho(de.x, de.y, n.x, n.y, temNo(id), n.pede ? 7 : 11);
-  }
+  desenharArvore(temNo);
   let foco = null;
   for (const [id, n] of Object.entries(ARVORE)) {
     const tem = temNo(id), livre = noLiberado(id), da = !tem && livre && save.fragmentos >= n.preco, r = 33;
@@ -167,7 +150,7 @@ function telaArvore() {
     ctx.strokeStyle = tem ? '#e9dcff' : da ? '#9dffcf' : livre ? '#8a6bb0' : '#3a2f4d'; ctx.lineWidth = 3; ctx.stroke();
     ctx.restore();
     ctx.globalAlpha = tem || livre ? 1 : 0.35;
-    txt(n.icone, n.x, n.y + 2, 28, '#fff');
+    icone(n.icone, n.x, n.y, 44);
     ctx.beginPath(); ctx.roundRect(n.x - 72, n.y + 40, 144, 38, 8); ctx.fillStyle = 'rgba(11,5,24,0.88)'; ctx.fill();   // fundo do nome, por cima dos galhos
     txt(n.nome, n.x, n.y + 50, 14, tem ? '#e9dcff' : livre ? '#dcb8ff' : '#8a7aa5');
     txt(tem ? 'comprado' : `✦ ${n.preco}`, n.x, n.y + 68, 13, tem ? '#9a88bb' : da ? '#9dffcf' : '#8a7aa5');

@@ -217,6 +217,29 @@ Coisas para colecionar e um motivo para voltar todo dia. Nada disso deixa o Jack
 - **Desafio do dia**: a data sorteia a partida, a arma, a habilidade e uma de oito regras. Loja e árvore não valem nele (decisão do dono), então todos jogam iguais. Só a primeira tentativa do dia conta, já ao começar. Um botão copia o resultado para mandar no grupo.
 - **Save versão 6**: saves antigos são convertidos e recebem uma vez os prêmios atrasados de níveis, fases e ondas.
 
+## 17. Plano 2.0, Etapa 7: arte (18/12/2026)
+
+**Recortes.** As 13 imagens pintadas tinham restos brancos entre braços, cabelo, chifres e pés. Foram limpas uma a uma, sem apagar o que é branco de verdade (máscara, camisa, cabelo prateado). As versões antigas estão em `assets/originais/`.
+
+**Chefes redesenhados.** Touro Safadão, O Seresteiro e O Marombeiro eram retângulos e círculos. Agora têm corpo, roupa, sombra, rosto, animação de andar, pose de ataque e choro. A área de acerto deles ficou mais larga, para o tiro no ombro desenhado contar; o efeito na dificuldade foi mínimo (a fase 1 ficou meio segundo mais curta no robô).
+
+**Quatro inimigos comuns novos**, inventados e adultos, misturados com a Medusa e o Dakry nos dois modos, com três combinações de cores cada:
+
+| Tipo | Como joga | Estreia |
+|---|---|---|
+| O Emocionado | rápido e fraco | fase 4, onda 2 |
+| O Grude | lento e resistente, com um urso gigante | fase 7, onda 4 |
+| A Saltitante | anda aos pulos | fase 11, onda 6 |
+| O Manda-Beijo | para de longe e joga dois beijos, que dá para estourar | fase 14, onda 8 |
+
+Com todos liberados, são 40% dos comuns. As ondas das fases 1 a 3 e a onda 1 são as mesmas de antes.
+
+**Ícones, molduras e árvore.** Os emojis das cartas, da árvore, das conquistas, das regras do desafio e das habilidades viraram 65 ícones próprios. Cartas, baús e álbum ganharam molduras por raridade. A Árvore Paranormal tem tronco, casca, folhas, névoa e energia correndo nos galhos comprados.
+
+**Ficou de fora.** O pacote de partículas da Kenney (grátis, CC0): o site pede uma confirmação de salvar no computador, e o arquivo não chegou. Os efeitos atuais continuam.
+
+**Conferido.** Robô nas 25 fases com as 6 armas e no infinito, antes e depois: duração e vida que sobra perto das anteriores, com mais variação da fase 20 em diante. Os novos estreiam na hora certa, o beijo estoura, a cabeça acompanha o pulo e o desafio do dia sai igual em saves diferentes.
+
 ---
 
 ## Arquivos do projeto
@@ -244,7 +267,7 @@ Coisas para colecionar e um motivo para voltar todo dia. Nada disso deixa o Jack
 | `cartas_efeitos.js` | cartas que agem sozinhas: ricochete, drone, corações, fantasma, raios |
 | `telas_infinito.js` | telas de cartas, baú, bar e árvore, e as cartas no HUD |
 | `conta.js` | XP, nível do Jackie, desbloqueios e a tela "subiu de nível" |
-| `habilidades.js` | uso e efeitos das habilidades do Q, ícones e o botão Q do HUD |
+| `habilidades.js` | uso e efeitos das habilidades do Q e o botão Q do HUD |
 | `dados/raridades.js` | as quatro raridades (Comum, Raro, Épico, Lendário), cores e chance nos baús |
 | `suco.js` | números de dano, marcador de acerto, hitstop, moedas voando, resultado contando, brilho de raridade, sons de combo |
 | `save.js` | progresso salvo, com versão, migração e cópia de segurança |
@@ -253,6 +276,14 @@ Coisas para colecionar e um motivo para voltar todo dia. Nada disso deixa o Jack
 | `partida.js` | início da partida, ondas, criação de inimigos e atualização a cada quadro |
 | `tiro.js` | acerto, dano, tiro na cabeça, habilidade e recarga |
 | `desenho_inimigos.js` | desenho dos inimigos e chefes |
+| `dados/inimigos.js` | os quatro inimigos comuns novos: vida, velocidade, estreia e tamanho |
+| `inimigos.js` | como eles andam, pulam e mandam beijo, e o tamanho do alvo de cada um |
+| `figuras.js` | ferramentas de pintura e o desenho dos quatro inimigos novos |
+| `figuras_chefes.js` | desenho do Touro, do Seresteiro e do Marombeiro |
+| `icones.js` | todos os ícones do jogo |
+| `molduras.js` | molduras de raridade e a arte da Árvore Paranormal |
+| `CREDITOS.md` | quem fez o quê e as licenças |
+| `PEDIDOS_DE_ARTE.md` | pedidos opcionais de ilustração e como colocar no jogo |
 | `hud.js` | desenho da partida e da interface |
 | `telas.js` | menu, fases, fala do Jackie, loja, resultados e pausa |
 | `main.js` | liga o jogo (carrega por último) |
@@ -285,7 +316,7 @@ Coisas para colecionar e um motivo para voltar todo dia. Nada disso deixa o Jack
 ## Como mexer
 
 - **Trocar piadas**: edite `falas.js`.
-- **Adicionar um personagem**: coloque a imagem recortada (fundo transparente) em `assets/`, registre-a na lista `SPRITES` no começo do `nucleo.js` e use o nome em `chefes.js` ou na lista de inimigos comuns. Só entram personagens adultos e inventados, no mesmo espírito da seção 2.
+- **Adicionar um personagem**: coloque a imagem recortada (fundo transparente) em `assets/`, registre-a na lista `SPRITES` no começo do `nucleo.js` e use o nome em `chefes.js` (`sprite`) ou em `dados/inimigos.js` (`imagem`). O passo a passo está em `PEDIDOS_DE_ARTE.md`. Só entram personagens adultos e inventados, no mesmo espírito da seção 2.
 - **Mudar dificuldade e preços**: a vida dos inimigos (`vidaBase`) está em `partida.js`; preços e melhorias estão em `dados/melhorias.js`; valores da arma em `dados/armas.js`.
 - **Criar uma skin**: acrescente uma linha em `dados/skins.js`. Mira nova também precisa do desenho em `skins.js`.
 - **Apagar o progresso**: botão no menu do jogo.

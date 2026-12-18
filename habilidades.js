@@ -106,40 +106,12 @@ function atualizarHabilidades(dt) {
 }
 
 // ---------- desenho ----------
-function desenharIcone(id, x, y, r, cor) {
-  ctx.save();
-  ctx.fillStyle = cor; ctx.strokeStyle = cor; ctx.lineWidth = Math.max(2, r * 0.18); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  const poli = pts => { ctx.beginPath(); pts.forEach(([a, b], i) => i ? ctx.lineTo(x + a * r, y + b * r) : ctx.moveTo(x + a * r, y + b * r)); ctx.closePath(); ctx.fill(); };
-  if (id === 'bloquear') poli([[-0.75, -0.7], [0.75, -0.7], [0.75, 0.05], [0, 0.95], [-0.75, 0.05]]);
-  else if (id === 'ligacao') {
-    ctx.beginPath(); ctx.roundRect(x - r * 0.4, y - r * 0.85, r * 0.8, r * 1.7, r * 0.15); ctx.fill();
-    ctx.fillStyle = '#150d24'; ctx.fillRect(x - r * 0.28, y - r * 0.65, r * 0.56, r * 1.05);
-    ctx.beginPath(); ctx.arc(x, y + r * 0.62, r * 0.12, 0, 7); ctx.fillStyle = '#150d24'; ctx.fill();
-  } else if (id === 'furia') poli([[0.2, -1], [-0.55, 0.1], [-0.05, 0.1], [-0.3, 1], [0.6, -0.2], [0.05, -0.2]]);
-  else if (id === 'oculos') {
-    ctx.beginPath(); ctx.ellipse(x - r * 0.48, y, r * 0.44, r * 0.3, 0, 0, 7); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(x + r * 0.48, y, r * 0.44, r * 0.3, 0, 0, 7); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(x - r * 0.1, y - r * 0.05); ctx.lineTo(x + r * 0.1, y - r * 0.05);
-    ctx.moveTo(x - r * 0.92, y - r * 0.05); ctx.lineTo(x - r * 1.05, y - r * 0.25);
-    ctx.moveTo(x + r * 0.92, y - r * 0.05); ctx.lineTo(x + r * 1.05, y - r * 0.25); ctx.stroke();
-  } else if (id === 'visualizou') {
-    ctx.beginPath();
-    for (const dx of [-0.45, 0.2]) { ctx.moveTo(x + (dx - 0.45) * r, y); ctx.lineTo(x + (dx - 0.05) * r, y + r * 0.4); ctx.lineTo(x + (dx + 0.6) * r, y - r * 0.5); }
-    ctx.stroke();
-  } else if (id === 'granada') {
-    ctx.beginPath(); ctx.arc(x, y + r * 0.18, r * 0.62, 0, 7); ctx.fill();
-    ctx.fillRect(x - r * 0.2, y - r * 0.7, r * 0.4, r * 0.32);
-    ctx.beginPath(); ctx.arc(x + r * 0.38, y - r * 0.62, r * 0.24, 0, 7); ctx.stroke();
-  }
-  ctx.restore();
-}
-
 function desenharSlotQ() {
   if (!J.qId) return;
   const { x, y, r } = SLOT_Q, h = HQ[J.qId], pronto = J.qRec <= 0;
   circulo(x, y, r + 3, '#000a');
   circulo(x, y, r, '#150d24');
-  desenharIcone(J.qId, x, y, r * 0.55, pronto ? h.cor : '#6d5a8a');
+  icone(J.qId, x, y, r * 1.3, !pronto);
   if (!pronto) {   // relógio de recarga
     ctx.fillStyle = 'rgba(0,0,0,0.65)';
     ctx.beginPath(); ctx.moveTo(x, y);

@@ -59,7 +59,7 @@ function desenharPartida() {
   txt(ARMAS[J.arma].curto, W - 120, H - 94, 15, ARMAS[J.arma].cor);
   txt((J.s.zoom ? 'direito: zoom · ' : '') + 'clique: atirar · Espaço: Bullet Time · Q: habilidade · R: recarregar · M: som · Esc: pausar', 20, H - 22, 15, '#aaa', 'left', 'normal');
   desenharHudCartas();
-  if (J.desafio) txt(`${REGRAS[J.desafio.regra].icone} ${REGRAS[J.desafio.regra].desc}`, W - 170, 96, 14, '#9dffcf');
+  if (J.desafio) { icone(REGRAS[J.desafio.regra].icone, W - 310, 98, 24); txt(REGRAS[J.desafio.regra].desc, W - 292, 98, 14, '#9dffcf', 'left'); }
   desenharSlotQ();
   desenharLigacao();
   if (J.aviso > 0) {

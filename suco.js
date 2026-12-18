@@ -178,7 +178,7 @@ function desenharContagem(linhas, x, y) {
 
 // ---------- raridade (brilho em volta de um cartão) ----------
 function desenharRaridade(x, y, w, h, id, t) {
-  const r = JACKIE.dados.raridades[id], pulsa = 0.5 + 0.5 * Math.sin(t * 4);
+  const r = JACKIE.dados.raridades[id] || { cor: '#ff3b4e' }, pulsa = 0.5 + 0.5 * Math.sin(t * 4);
   ctx.save();
   if (id === 'lendario') {
     ctx.translate(x + w / 2, y + h / 2);
@@ -191,8 +191,9 @@ function desenharRaridade(x, y, w, h, id, t) {
     ctx.translate(-(x + w / 2), -(y + h / 2));
   }
   if (id !== 'comum') { ctx.shadowColor = r.cor; ctx.shadowBlur = id === 'raro' ? 10 : 12 + pulsa * 12; }
-  caixa(x, y, w, h, '#150d24f0', r.cor);
+  caixa(x, y, w, h, '#150d24', r.cor);
   ctx.shadowBlur = 0;
+  moldura(x, y, w, h, r.cor, ENFEITE[id] === undefined ? 2 : ENFEITE[id], id === 'maldita' ? '#2c0a16' : '#1a0f2e');
   if (id === 'epico' || id === 'lendario') {
     for (let i = 0; i < 6; i++) {   // partículas girando em volta
       const a = t * 1.5 + i * 1.05, rx = w / 2 + 8, ry = h / 2 + 8;

@@ -16,7 +16,7 @@ function seletorHabilidade(x, y) {
   Object.keys(HQ).forEach((id, i) => {
     const ok = habDesbloqueada(id), bx = x + i * 60, sel = id === atual;
     botao('', bx, y + 14, 52, 52, () => { save.habQ = id; gravar(); }, ok, sel ? '#fff' : HQ[id].cor);
-    desenharIcone(id, bx + 26, y + 40, 16, ok ? HQ[id].cor : '#4a3d60');
+    icone(id, bx + 26, y + 40, 40, !ok);
     if (sel) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.strokeRect(bx - 3, y + 11, 58, 58); }
     if (!ok) txt('Nv ' + nivelDaRecompensa('habilidade', id), bx + 26, y + 78, 12, '#7a6a99');
   });
@@ -149,7 +149,7 @@ function telaLoja() {
     const y = topo + i * passo, n = nivelComprado(m.id), preco = precoDe(m, n);
     const trancada = semArma || (m.hab && !habDesbloqueada(m.hab));
     caixa(200, y, 880, h, '#150d24ee', trancada ? '#333' : (m.cor || '#555'));
-    if (m.hab) desenharIcone(m.hab, 232, y + h / 2, 15, trancada ? '#4a3d60' : m.cor);
+    if (m.hab) icone(m.hab, 232, y + h / 2, 36, trancada);
     const x0 = m.hab ? 262 : 224;
     txt(m.nome, x0, y + h * 0.32, h > 60 ? 24 : 20, trancada ? '#777' : (m.cor || '#fff'), 'left');
     txt(trancada ? `Libera no nível ${semArma ? nivelDaRecompensa('arma', qual) : nivelDaRecompensa('habilidade', m.hab)} do Jackie` : m.desc, x0, y + h * 0.72, 15, '#bbb', 'left', 'normal');

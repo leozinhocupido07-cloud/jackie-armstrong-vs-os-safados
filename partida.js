@@ -78,6 +78,9 @@ function prepararOnda() {
 
 const vidaBase = n => J.infinito ? (16 + n * 7 + n * n * 0.9) * Math.pow(JACKIE.config.crescimentoInfinito, Math.max(0, n - 8)) : 34 + n * 11 + n * n * 0.55;
 
+// aparência antiga (roupa, cabelo...) usava estes sorteios; pular mantém as ondas iguais para a mesma semente
+function pularSorteios(fonte, n) { while (n--) fonte(); }
+
 // fonte = de onde vêm os sorteios (por padrão o mundo; chefes usam o próprio fluxo)
 function criarInimigo(chefe, fonte = rnd) {
   const n = forca();
@@ -90,16 +93,12 @@ function criarInimigo(chefe, fonte = rnd) {
     vx: 0, troca: 0,
     hp, max: hp,
     vel: chefe ? 0.032 + Math.min(n, 30) * 0.0008 : (0.074 + Math.min(n, 30) * 0.0034) * (0.8 + fonte() * 0.4),
-    pele: escolhe(fonte, ['#f1c7a3', '#d9a066', '#a8703f', '#6e4526']),
-    roupa: chefe ? chefe.cor : escolhe(fonte, ['#2f7fd1', '#2fa36b', '#d1782f', '#c0394f', '#3b3f8f', '#7a8a2a']),
-    cabelo: escolhe(fonte, ['#1c1410', '#5a3318', '#d9b45a', '#8a2d1c']),
-    mulher: chefe ? /^A /.test(chefe.nome) : fonte() < 0.5,
-    presente: escolhe(fonte, ['anel', 'flor', 'coracao']),
-    fase: fonte() * 6,
+    fase: (pularSorteios(fonte, chefe ? 3 : 5), fonte() * 6),
     r: JACKIE.rng(Math.floor(fonte() * 4294967296)),   // sorteio próprio deste inimigo
     lento: 0, fora: 0, atingido: 0, beijosAntes: J.levouBeijos,
     t: 2, modo: 'parado', semLevar: 0, escudo: false, invisivel: false,
   };
+  if (!chefe) sortearTipo(e);
   J.inimigos.push(e);
   return e;
 }
@@ -174,6 +173,7 @@ function atualizar(dt) {
     e.x += e.vx * de * k;
     if (Math.abs(e.x) > 0.95) { e.x = Math.sign(e.x) * 0.95; e.vx *= -1; }
     if (e.chefe && !e.clone) k *= e.tipo.agir(e, de);
+    if (e.comum) k *= agirComum(e, de);
     if (carta('rancor') && !e.proj) k *= 1.2;
     if (regra('rapidos') && !e.proj) k *= 1.25;
     e.z -= e.vel * de * k;

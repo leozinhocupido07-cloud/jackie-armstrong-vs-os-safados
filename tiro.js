@@ -5,9 +5,9 @@
 function projetar(e) {
   const perto = 1 - e.z;
   const esc = (0.45 + perto * perto * 1.15 + perto * 0.25) * (e.chefe ? (e.tipo.rainha ? 2.1 : 1.65) : 1);
-  const pe = HORIZONTE + 40 + perto * perto * 330;
+  const pe = HORIZONTE + 40 + perto * perto * 330 - (e.pulo || 0) * esc;
   const x = W / 2 + e.x * (260 + perto * 330);
-  return { x, pe, esc, topo: pe - (e.sprite ? 240 : 190) * esc };
+  return { x, pe, esc, topo: pe - alturaDe(e) * esc };
 }
 
 const alvoMira = () => ({ x: mouse.x + J.lado, y: mouse.y - J.recuo });
@@ -15,7 +15,7 @@ const alvoMira = () => ({ x: mouse.x + J.lado, y: mouse.y - J.recuo });
 function naMira(e, folga, ponto) {
   const p = projetar(e);
   if (e.proj) return Math.hypot(ponto.x - p.x, ponto.y - (p.pe - 100 * p.esc)) < 34 * p.esc + 14 + folga;
-  return Math.abs(ponto.x - p.x) < 36 * p.esc + folga &&
+  return Math.abs(ponto.x - p.x) < 36 * larguraDe(e) * p.esc + folga &&
          ponto.y > p.topo - folga && ponto.y < p.pe + folga;
 }
 
@@ -182,7 +182,7 @@ function naCabeca(e, ponto) {
   if (e.proj) return false;
   const p = projetar(e);
   return Math.abs(ponto.x - p.x) < 22 * p.esc + J.s.calibre * 0.4 &&
-         ponto.y > p.topo - 6 && ponto.y < p.topo + (p.pe - p.topo) * (e.sprite ? 0.21 : 0.31);
+         ponto.y > p.topo - 6 && ponto.y < p.topo + (p.pe - p.topo) * cabecaDe(e);
 }
 
 function soltarPiada(t) { J.piada = t; J.piadaTempo = 3.5; }

@@ -123,7 +123,7 @@ function telaAlbum() {
     const cor = s ? JACKIE.dados.raridades[s.rar].cor : '#888888', naoServe = s && s.so && s.so !== armaAlbum;
     const sobre = mouse.x > x && mouse.x < x + 142 && mouse.y > y && mouse.y < y + 140;
     if (sobre) foco = id;
-    caixa(x, y, 142, 140, sobre ? '#2a1545' : '#120a20ee', tem ? cor : tom2hex(cor, 0.55));
+    moldura(x, y, 142, 140, tem ? cor : tom2hex(cor, 0.5), s ? ENFEITE[s.rar] : 0, sobre ? '#33195a' : '#170c28');
     if (id) desenharSkin(id, x + 71, y + 52, 38, !tem); else txt('padrão', x + 71, y + 52, 18, '#aaa', 'center', 'normal');
     quebrarCentro(id ? (tem ? s.nome : '???') : 'Visual de fábrica', x + 71, y + 98, 130, 13, tem ? '#fff' : '#8a7aa5');
     if (s) txt(JACKIE.dados.raridades[s.rar].nome, x + 71, y + 130, 11, cor);
@@ -170,7 +170,7 @@ function telaConquistas() {
     const x = 40 + (i % 2) * 605, y = 112 + Math.floor(i / 2) * 85, v = TOTAIS[c.de]();
     const prox = c.metas.findIndex((m, k) => !save.conq[conqId(c, k)]), fim = prox < 0, alvo = fim ? c.metas[2] : c.metas[prox];
     caixa(x, y, 595, 77, '#120a20ee', fim ? '#ffcf4d' : '#5b2a86');
-    txt(c.icone, x + 36, y + 40, 34, '#fff');
+    icone(c.icone, x + 36, y + 39, 48);
     txt(c.nomes[fim ? 2 : prox], x + 72, y + 20, 19, fim ? '#ffcf4d' : '#fff', 'left');
     txt(`${Math.min(v, alvo)} / ${alvo} ${c.desc}`, x + 72, y + 42, 14, '#bbb', 'left', 'normal');
     ret(x + 72, y + 57, 340, 9, '#333'); ret(x + 72, y + 57, 340 * Math.min(1, v / alvo), 9, fim ? '#ffcf4d' : '#b14dff');
@@ -190,13 +190,13 @@ function telaDesafio() {
   cabecalho(`DESAFIO DO DIA · ${dia}/${m}`, '#9dffcf');
   txt('A mesma partida para todo mundo. Ninguém leva melhorias: aqui é só a sua mão.', W / 2, 90, 18, '#dcb8ff', 'center', 'normal');
   caixa(140, 130, 1000, 130, '#000c', '#9dffcf');
-  txt(r.icone, 215, 196, 60, '#fff');
+  icone(r.icone, 215, 196, 88);
   txt('REGRA DO DIA', 290, 158, 14, '#9dffcf', 'left'); txt(r.nome, 290, 190, 30, '#fff', 'left'); txt(r.desc, 290, 226, 19, '#ddd', 'left', 'normal');
   caixa(140, 278, 490, 120, '#000c', ARMAS[d.arma].cor);
   desenharIconeArma(d.arma, 220, 338, 44, ARMAS[d.arma].cor);
   txt('ARMA', 300, 308, 14, '#dcb8ff', 'left'); txt(ARMAS[d.arma].curto, 300, 344, 28, '#fff', 'left');
   caixa(650, 278, 490, 120, '#000c', HQ[d.q].cor);
-  desenharIcone(d.q, 725, 338, 32, HQ[d.q].cor);
+  icone(d.q, 725, 338, 78);
   txt('HABILIDADE (Q)', 790, 308, 14, '#dcb8ff', 'left'); txt(HQ[d.q].nome, 790, 344, 24, '#fff', 'left');
   caixa(140, 416, 1000, 110, '#000c', '#a24bff');
   if (vale) {
