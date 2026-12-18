@@ -35,8 +35,8 @@ function estilhacar(x, y, quantos) {
 
 function soltarCaixa() {
   J.inimigos.push({
-    proj: 'caixa', poder: sorteia(Object.keys(PODERES)),
-    x: (Math.random() - 0.5) * 1.2, z: 0.6, vx: 0, troca: 9,
+    proj: 'caixa', poder: escolhe(rndExtra, Object.keys(PODERES)),
+    x: (rndExtra() - 0.5) * 1.2, z: 0.6, vx: 0, troca: 9,
     hp: 1, max: 1, vel: 0.085, fase: 0, lento: 0, fora: 0, atingido: 0,
   });
 }

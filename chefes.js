@@ -33,10 +33,10 @@ const CHEFES = [
       e.t -= dt;
       if (e.t <= 0) {
         e.t = 1.7;
-        e.x = (Math.random() - 0.5) * 1.6;
-        e.z = Math.min(0.95, Math.max(0.12, e.z + (Math.random() - 0.55) * 0.22));
+        e.x = (e.r() - 0.5) * 1.6;
+        e.z = Math.min(0.95, Math.max(0.12, e.z + (e.r() - 0.55) * 0.22));
         som(900, 0.15, 'sine', 0.07, 0.3);
-        if (Math.random() < 0.4) fala(e, 'Oi, sumido...');
+        if (e.r() < 0.4) fala(e, 'Oi, sumido...');
       }
       return 0.8;
     } },
@@ -60,9 +60,10 @@ const CHEFES = [
         fala(e, 'Qual de nós você quer?');
         for (let i = J.inimigos.filter(o => o.clone).length; i < 3; i++) {
           J.inimigos.push({ ...e, clone: true, chefe: true, hp: e.max * 0.06, max: e.max * 0.06, sprite: e.sprite,
-            x: (Math.random() - 0.5) * 1.7, z: Math.min(1, e.z + Math.random() * 0.15), vel: e.vel * 0.8, fora: 0 });
+            x: (e.r() - 0.5) * 1.7, z: Math.min(1, e.z + e.r() * 0.15), vel: e.vel * 0.8, fora: 0,
+            r: JACKIE.rng(Math.floor(e.r() * 4294967296)) });
         }
-        e.x = (Math.random() - 0.5) * 1.7;
+        e.x = (e.r() - 0.5) * 1.7;
       }
       return 0.8;
     } },
@@ -107,7 +108,7 @@ const CHEFES = [
         J.clarao = 1.4;
         fala(e, 'AGORA SOMOS DOIS TE AMANDO!');
         som(1800, 0.3, 'sine', 0.08, 0.2);
-        invocar(e, Math.random() < 0.5 ? -1 : 1);
+        invocar(e, e.r() < 0.5 ? -1 : 1);
       }
       return 0.75;
     } },
@@ -133,7 +134,7 @@ function fala(e, texto) {
 
 function invocar(chefe, lado) {
   if (J.inimigos.length > 14) return;
-  const e = criarInimigo(false);
+  const e = criarInimigo(false, chefe.r);
   e.x = Math.max(-0.95, Math.min(0.95, chefe.x + lado * 0.3));
   e.z = Math.min(1, chefe.z + 0.08);
   e.hp = e.max = e.max * 0.6;
@@ -142,7 +143,7 @@ function invocar(chefe, lado) {
 function lancar(chefe, tipo) {
   const hp = 10 + forca() * 2;
   J.inimigos.push({
-    proj: tipo, x: chefe.x + (Math.random() - 0.5) * 0.5, z: chefe.z, vx: 0, troca: 9,
+    proj: tipo, x: chefe.x + (chefe.r() - 0.5) * 0.5, z: chefe.z, vx: 0, troca: 9,
     hp, max: hp, vel: 0.3 + forca() * 0.006, fase: 0, lento: 0, fora: 0, atingido: 0,
   });
 }

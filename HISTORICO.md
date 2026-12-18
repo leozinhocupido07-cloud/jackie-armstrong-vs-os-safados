@@ -118,6 +118,17 @@ O plano de desenvolvimento 2.0 está no `PLANO.md` e será seguido uma etapa por
 - Ativado o **GitHub Pages**: o jogo abre direto pelo link da seção 9, sem baixar nada. Conferido no navegador: o menu e a fase 1 carregam e não há erros no console.
 - O `index.html` local continua funcionando do mesmo jeito.
 
+## 11. Plano 2.0, Etapa 1: reorganização técnica (18/12/2026)
+
+Nada mudou para quem joga. A arrumação serve para as próximas etapas (armas, cartas, baús, desafio diário) caberem sem bagunça.
+
+- O `jogo.js` (780 linhas) foi dividido em arquivos pequenos, nenhum com mais de 190 linhas (tabela em *Arquivos do projeto*). Continuam scripts comuns, em ordem, sem build: o jogo abre com duplo clique no `index.html`.
+- Listas editáveis foram para `dados/` (melhorias, armas, habilidades). A `stats()` agora lê os valores-base da arma em `dados/armas.js`, com os mesmos números de antes.
+- **Save com versão** (`save.js`): o save atual é a versão 2. Um save antigo, sem versão, é migrado sem perder nada e uma cópia do original fica guardada em `jackie-save-backup`. Save corrompido não trava o jogo (vai para o backup e começa do zero), valores absurdos são corrigidos, e um save vindo de um jogo mais novo não é sobrescrito. Para mudar o formato no futuro: aumentar `VERSAO` e somar uma função em `MIGRACOES`.
+- **Aleatório com semente** (`base.js`, mulberry32): sorteios de ondas/inimigos, de cada inimigo e do tiro usam fluxos separados, então a mesma semente gera as mesmas ondas mesmo que o jogador atire diferente. É a base do desafio diário (Etapa 6). Efeitos só visuais continuam com `Math.random`. Por enquanto a semente é aleatória a cada partida.
+- **FPS**: tecla `F3` liga e desliga o contador (código próprio, sem biblioteca).
+- Testado: sintaxe de todos os arquivos; menu, loja, pausa, fases 1 a 25 com chefes e modo infinito sem erro no console; mesma semente = mesmos inimigos; save antigo, corrompido, absurdo e futuro; um robô mostrou a mesma curva de dificuldade de antes.
+
 ---
 
 ## Arquivos do projeto
@@ -125,7 +136,19 @@ O plano de desenvolvimento 2.0 está no `PLANO.md` e será seguido uma etapa por
 | Arquivo | O que tem |
 |---|---|
 | `index.html` | página que carrega tudo |
-| `jogo.js` | regras principais: tiro, recuo, inimigos, telas, loja, salvamento |
+| `base.js` | espaço de nomes `JACKIE`, números aleatórios com semente, contador de FPS (tecla F3) |
+| `dados/melhorias.js` | lista de melhorias da loja e a fórmula de preço |
+| `dados/armas.js` | valores-base das armas (hoje só a M16) |
+| `dados/habilidades.js` | duração e carga da câmera lenta |
+| `save.js` | progresso salvo, com versão, migração e cópia de segurança |
+| `nucleo.js` | constantes, imagens, estado global, mouse/teclado e laço principal |
+| `desenho.js` | funções de desenho usadas por todas as telas |
+| `partida.js` | início da partida, ondas, criação de inimigos e atualização a cada quadro |
+| `tiro.js` | acerto, dano, tiro na cabeça, habilidade e recarga |
+| `desenho_inimigos.js` | desenho dos inimigos e chefes |
+| `hud.js` | desenho da partida e da interface |
+| `telas.js` | menu, fases, fala do Jackie, loja, resultados e pausa |
+| `main.js` | liga o jogo (carrega por último) |
 | `fases.js` | nomes das 25 fases e qual chefe aparece em cada uma |
 | `chefes.js` | os chefes e suas habilidades |
 | `infinito.js` | combo, estilhaços, caixas de poder |
@@ -144,13 +167,14 @@ O plano de desenvolvimento 2.0 está no `PLANO.md` e será seguido uma etapa por
 | `R` ou botão direito | recarregar |
 | `Espaço` ou `E` | câmera lenta (quando a barra estiver cheia) |
 | `M` | ligar/desligar o som |
+| `F3` | mostrar/esconder o contador de FPS |
 | `Esc` | pausar |
 
 ## Como mexer
 
 - **Trocar piadas**: edite `falas.js`.
-- **Adicionar um personagem**: coloque a imagem recortada (fundo transparente) em `assets/`, registre-a na lista `SPRITES` no começo do `jogo.js` e use o nome em `chefes.js` ou na lista de inimigos comuns. Só entram personagens adultos e inventados, no mesmo espírito da seção 2.
-- **Mudar dificuldade e preços**: em `jogo.js`, procure `vidaBase`, `precoDe` e a lista `MELHORIAS`.
+- **Adicionar um personagem**: coloque a imagem recortada (fundo transparente) em `assets/`, registre-a na lista `SPRITES` no começo do `nucleo.js` e use o nome em `chefes.js` ou na lista de inimigos comuns. Só entram personagens adultos e inventados, no mesmo espírito da seção 2.
+- **Mudar dificuldade e preços**: a vida dos inimigos (`vidaBase`) está em `partida.js`; preços e melhorias estão em `dados/melhorias.js`; valores da arma em `dados/armas.js`.
 - **Apagar o progresso**: botão no menu do jogo.
 
 ## Ideias para depois

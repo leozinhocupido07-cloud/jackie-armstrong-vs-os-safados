@@ -1,6 +1,6 @@
 'use strict';
 
-const TOTAL_FASES = 25;
+const TOTAL_FASES = JACKIE.config.totalFases;
 const NOMES_FASE = [
   'Olhares', 'Piscadinhas', 'A Ex', 'Bilhetinhos', 'Serenata', 'Declarações', 'Teia', 'Sumiço', 'Fusão', 'A Grande Noiva',
   'Recaída', 'Aliança', 'Ex Infernal', 'Primeiro Encontro', 'Intimidade', 'Almoço de Família', 'Cheiro de Amor', 'Compromisso',
