@@ -1,0 +1,14 @@
+# Pacote para distribuição (gerado só quando for mandar pros amigos)
+*.zip
+
+# Configuração local do ambiente de edição
+.claude/
+
+# Duplicata do PLANO.md
+Plano Jackie 2.0.pdf
+
+# Lixo do sistema e temporários
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
